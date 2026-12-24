@@ -85,6 +85,17 @@ describe("hero character behaviour", () => {
     expect(run(him, 16).mode).toBe("phone");
   });
 
+  it("takes the cup from his lips before he says hi", () => {
+    const him = new Character(rig, dice(8));
+    him.drink();
+    run(him, 2.2).say("Hi");
+    let spoke = 0;
+    for (let i = 1; i < 90 && !spoke; i++) if (him.step(1 / 60).mouth[MOUTHS.indexOf("a")] > 0.5) spoke = i / 60;
+    expect(spoke).toBeGreaterThan(0.4);
+    expect(spoke).toBeLessThan(0.8);
+    expect(run(him, 1).mode).toBe("idle");
+  });
+
   it("waves and says hello, then comes back by himself", () => {
     const him = new Character(rig, dice(9)), said = new Set<string>();
     him.hello();

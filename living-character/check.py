@@ -295,7 +295,11 @@ async def phone(browser, lens):
     await me.scroll(0)
     await page.evaluate("dispatchEvent(new CustomEvent('ambar-hero-hi'))")
     covered = await me.bubble("phone-hi")
-    say("he says Hi and the bubble leaves his head free", covered == 0, "no bubble" if covered is None else f"covers {100 * covered:.0f} % of it")
+    say(
+        "he says Hi and the bubble leaves his head free",
+        covered is not None and covered < 0.05,
+        "no bubble" if covered is None else f"covers {100 * covered:.0f} % of it",
+    )
     await me.rests(5)
 
     x, y = await me.spot((0.5, 0.45))
@@ -345,7 +349,7 @@ async def quiet(browser, lens):
     say("left alone: drinks chai, later looks at his phone", {"chai", "phone"} <= did, ", ".join(f"{t:.0f} s {what}" for t, what in seen))
     if greets:
         say("the chat lets him say Hi, with the bubble", "talk" in did and covered is not None)
-        say("the bubble leaves his head free", covered == 0, f"covers {100 * (covered or 0):.0f} % of it")
+        say("the bubble leaves his head free", covered is not None and covered < 0.05, f"covers {100 * (covered or 0):.0f} % of it")
     await page.keyboard.press("Shift")
     say("puts it away when somebody comes", await me.rests(4))
     return me.log

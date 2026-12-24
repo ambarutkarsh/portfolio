@@ -146,8 +146,9 @@ export class Character {
     this.greet = 1;
   }
   say(text: string) {
-    const list = sounds(text);
-    this.start({ kind: "talk", end: duration(list) + 0.25, sounds: list, speech: this.act?.kind === "think" ? 0.3 : 0.08 });
+    // first the cup leaves his lips, the hand his chin or his eyes the phone, then he speaks
+    const list = sounds(text), now = this.act?.kind, speech = now === "chai" ? 0.5 : now === "think" || now === "phone" ? 0.3 : 0.08;
+    this.start({ kind: "talk", end: speech + duration(list) + 0.17, sounds: list, speech });
   }
   think() { this.start({ kind: "think", end: Infinity }); }
   /** these two he also starts himself when nobody does anything */

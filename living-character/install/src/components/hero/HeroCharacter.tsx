@@ -112,12 +112,13 @@ export default function HeroCharacter() {
           onLoad={() => setLoaded(true)}
           className={`pointer-events-none absolute inset-0 h-full w-full ${moving ? "invisible" : `transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}`}
         />
+        {/* beside his cheek on small screens, above his hair where there is room */}
+        {greeting && (
+          <span aria-hidden="true" data-testid="hero-hi" className="pointer-events-none absolute bottom-[38%] left-[70%] z-10 w-max origin-bottom-left animate-in rounded-2xl rounded-bl-sm border border-border bg-card/95 px-2.5 py-2 text-xs font-semibold text-foreground shadow-lg backdrop-blur fade-in zoom-in-90 lg:bottom-[98%] lg:left-[54%]">
+            <span className="block">Hi! 👋</span> Ask me anything
+          </span>
+        )}
       </div>
-      {greeting && (
-        <span aria-hidden="true" data-testid="hero-hi" className="pointer-events-none absolute right-0 top-[12%] z-10 rounded-2xl rounded-br-sm border border-border bg-card/95 px-3 py-2 text-xs font-semibold text-foreground shadow-lg backdrop-blur">
-          Hi! 👋 Ask me anything
-        </span>
-      )}
       {!reduced && (
         <span
           aria-hidden="true"
