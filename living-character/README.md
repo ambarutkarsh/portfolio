@@ -36,7 +36,7 @@ Nothing below changes the live site before step 5. Lovable keeps serving the pub
 2. Bring in the content of `install/`, next to the live version. Two ways:
 
    **In a Lovable [draft](https://docs.lovable.dev/features/drafts)**, a separate copy with its own preview. Start one
-   and send this message. (Not tried yet: whether Lovable's agent may download from GitHub. It is told to stop if not.)
+   and send this message. Lovable's agent does the copying and runs the checks.
 
    ```text
    Copy files into this project. Do not write, improve or reformat any of them yourself.
