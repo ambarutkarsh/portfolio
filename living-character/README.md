@@ -31,11 +31,9 @@ Then open http://localhost:4173. The page also shows the frame rate your screen 
 
 ## Install
 
-Done: he has been live since December 24, 2026 (Lovable commit `4927843`). The steps are here for the next time, for
-example after a change to `install/`. `python check.py https://ambarutkarsh.com/ photos` tries him on the live site.
-
-Newer than that version: only one "Hi" at a time (before, the chat button said it together with him), and "Pull my face"
-no longer lies under the page's "Scroll" hint. Both need the matching edits in step 3.
+Done: he has been live since December 24, 2026. The live version is Lovable commit `8415415`, and it has everything in
+`install/` as well as the edits in step 3. The steps are here for the next time, for example after a change to
+`install/`. `python check.py https://ambarutkarsh.com/ photos` tries him on the live site.
 
 Nothing below changes the live site before step 5. Lovable keeps serving the published version until you publish again.
 
