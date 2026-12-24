@@ -31,6 +31,9 @@ Then open http://localhost:4173. The page also shows the frame rate your screen 
 
 ## Install
 
+Done: he has been live since December 24, 2026 (Lovable commit `4927843`). The steps are here for the next time, for
+example after a change to `install/`. `python check.py https://ambarutkarsh.com/ photos` tries him on the live site.
+
 Nothing below changes the live site before step 5. Lovable keeps serving the published version until you publish again.
 
 1. In Lovable open **History** and bookmark the version with the **Published** badge. That is the way back.
