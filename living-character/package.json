@@ -1,0 +1,11 @@
+{
+  "name": "living-character",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node demo/build.mjs --serve"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
