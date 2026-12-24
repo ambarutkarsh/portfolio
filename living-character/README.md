@@ -11,6 +11,7 @@ site changes.
 | --- | --- |
 | `install/` | The files for the site. Copy this folder over the project and he is installed. |
 | `demo/` | A page to try him on without the site. |
+| `check.py` | Tries him on the finished page like a visitor on a computer and a phone, prints what works and takes photos. |
 | `pipeline/` | Turns the drawings into the files in `install/public/character/rig`. Only needed when the art changes. |
 
 This repository does not contain the source of the live site. That is a Lovable project, so installing means
@@ -73,6 +74,9 @@ Nothing below changes the live site before step 5. Lovable keeps serving the pub
    - 12 seconds without any activity: chai; the next time the phone; moving the mouse ends it
    - open the chat and ask something: he thinks, then talks
    - light and dark theme; with "reduce motion" switched on he is a still picture
+
+   `python check.py http://localhost:8080/ photos` tries most of this by itself. It changes nothing in the project, is
+   not counted as a visit and asks no AI. Lovable's agent can run it too.
 5. Accept the draft or merge the branch, then **Publish**.
 
 **Way back:** History → the bookmarked version → **Revert to this version** → **Publish**.
