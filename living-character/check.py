@@ -49,6 +49,16 @@ COVERED = """() => {
   return Math.max(0, Math.min(x1, b.right) - Math.max(x0, b.left)) * Math.max(0, Math.min(y1, b.bottom) - Math.max(y0, b.top)) / ((x1 - x0) * (y1 - y0));
 }"""
 
+# how clearly the greeting above the chat button can be seen, 0 to 1
+BUTTON = "() => { const b = document.querySelector('[data-testid=\"launcher-hi\"]'); return b ? +getComputedStyle(b).opacity : 0; }"
+
+# free pixels between "Pull my face" and the page's "Scroll" hint, negative if one lies on the other, null without a hint
+APART = """() => {
+  const find = (text) => [...document.querySelectorAll(".hero-root span")].find((e) => e.textContent.trim().toLowerCase() === text);
+  const a = find("pull my face")?.getBoundingClientRect(), b = find("scroll")?.parentElement.getBoundingClientRect();
+  return a && b?.height ? Math.round(Math.max(b.top - a.bottom, a.top - b.bottom, b.left - a.right, a.left - b.right)) : null;
+}"""
+
 # where his glasses are in a picture: the middle of all dark blue pixels, as parts of the picture
 GLASSES = """async (src) => {
   const i = new Image(); i.src = src; await i.decode();
@@ -174,6 +184,8 @@ async def computer(browser, lens):
     say("nothing sticks out sideways", await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     whole, his = await page.evaluate("window.__shift")
     say("he causes no layout shift", his < 0.02, f"{his:.4f}, whole page {whole:.4f}")
+    if (apart := await page.evaluate(APART)) is not None:
+        say("'Pull my face' and 'Scroll' do not touch", apart > 3, f"{apart} px between them")
     await me.photo("computer", whole=True)
 
     rest = await lens.evaluate(GLASSES, await page.evaluate(STILL)) or (0.5, 0.35)
@@ -332,7 +344,7 @@ async def quiet(browser, lens):
     me = await visit(browser, lens, "quiet", full=False, viewport={"width": 1280, "height": 720})
     if not me:
         return
-    page, start, seen, covered = me.page, time.time(), [], None
+    page, start, seen, covered, button = me.page, time.time(), [], None, 0
     greets = await page.locator("button[aria-label='Ask Ambar']").count() > 0  # the chat lets him say Hi every 20 s
     wanted = {"chai", "phone", "talk"} if greets else {"chai", "phone"}
     while time.time() - start < 62 and not wanted <= {what for _, what in seen}:
@@ -341,6 +353,7 @@ async def quiet(browser, lens):
         for _, what in now[len(seen) :]:
             if what == "talk" and covered is None:
                 covered = await me.bubble("quiet-hi")
+                button = await page.evaluate(BUTTON)
             elif what in ("chai", "phone"):
                 await asyncio.sleep(1.1)
                 await me.photo(f"quiet-{what}")
@@ -350,6 +363,7 @@ async def quiet(browser, lens):
     if greets:
         say("the chat lets him say Hi, with the bubble", "talk" in did and covered is not None)
         say("the bubble leaves his head free", covered is not None and covered < 0.05, f"covers {100 * (covered or 0):.0f} % of it")
+        say("nobody else says it: the chat button stays quiet", covered is not None and button < 0.05)
     await page.keyboard.press("Shift")
     say("puts it away when somebody comes", await me.rests(4))
     return me.log

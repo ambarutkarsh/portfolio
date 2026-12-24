@@ -81,8 +81,9 @@ export default function HeroCharacter() {
         him()?.say(String(text ?? ""));
       },
       "ambar-chat-idle": () => { endGreeting(); him()?.finish(); },
-      "ambar-hero-hi": () => {
-        if (!him()) return;
+      "ambar-hero-hi": (event) => {
+        if (!him()) return;                                                   // only a picture: the chat button greets instead
+        event.preventDefault();                                               // he does it himself, so the chat button stays quiet
         endGreeting();
         him()?.say("Hi");
         setGreeting(true);
@@ -119,10 +120,11 @@ export default function HeroCharacter() {
           </span>
         )}
       </div>
+      {/* on large screens the page's scroll hint has its place below */}
       {!reduced && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-card/85 px-3 py-1 text-[0.7rem] font-semibold text-muted-foreground shadow-sm backdrop-blur transition-opacity duration-500 ${tugged ? "opacity-0" : "opacity-100"}`}
+          className={`pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-card/85 px-3 py-1 text-[0.7rem] font-semibold text-muted-foreground shadow-sm backdrop-blur transition-opacity duration-500 lg:bottom-20 ${tugged ? "opacity-0" : "opacity-100"}`}
         >
           Pull my face
         </span>

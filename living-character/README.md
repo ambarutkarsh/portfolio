@@ -34,6 +34,9 @@ Then open http://localhost:4173. The page also shows the frame rate your screen 
 Done: he has been live since December 24, 2026 (Lovable commit `4927843`). The steps are here for the next time, for
 example after a change to `install/`. `python check.py https://ambarutkarsh.com/ photos` tries him on the live site.
 
+Newer than that version: only one "Hi" at a time (before, the chat button said it together with him), and "Pull my face"
+no longer lies under the page's "Scroll" hint. Both need the matching edits in step 3.
+
 Nothing below changes the live site before step 5. Lovable keeps serving the published version until you publish again.
 
 1. In Lovable open **History** and bookmark the version with the **Published** badge. That is the way back.
@@ -62,9 +65,21 @@ Nothing below changes the live site before step 5. Lovable keeps serving the pub
    ```
 
    Either way one existing file is overwritten, `src/components/hero/HeroCharacter.tsx`. Everything else is new: five
-   files in `public/character/rig/`, the folder `src/components/hero/character/` and `src/test/heroCharacter.test.tsx`.
+   files in `public/character/rig/`, the folder `src/components/hero/character/` and, in `src/test/`,
+   `heroCharacter.test.tsx` and `greeting.test.tsx`.
    Keep the old files in `public/character/` and `characterPlayer.ts`: the small chat avatar and the intro still use them.
-3. In `AGENTS.md` replace the rule about the home hero character, otherwise the next AI edit may undo this:
+3. Three small edits in files of the page itself.
+
+   `ChatbotWidget.tsx`, where it greets after 20 seconds without activity: ask him first. He cancels the event when he
+   says it himself, and only if he does not may the chat button show its own greeting.
+
+   ```ts
+   const heroSaysHi = !window.dispatchEvent(new CustomEvent("ambar-hero-hi", { cancelable: true }));
+   ```
+
+   `HeroSection.tsx`, the "Scroll" hint: on one line, from `lg` up at `bottom-14`. "Pull my face" is above it there.
+
+   `AGENTS.md`: replace the rule about the home hero character, otherwise the next AI edit may undo this:
 
    > The home hero character is a WebGL rig: code in `src/components/hero/character/`, data in `public/character/rig/`
    > (generated, never edit by hand). `HeroCharacter.tsx` only connects him to the page. The events
@@ -75,6 +90,7 @@ Nothing below changes the live site before step 5. Lovable keeps serving the pub
    - he follows the cursor, also diagonally, and comes back to rest when it leaves the window
    - clicking his shirt: he waves; pulling his face: it stretches with an "O" and springs back
    - 12 seconds without any activity: chai; the next time the phone; moving the mouse ends it
+   - 20 seconds: he says "Hi", and the chat button only does when he is not on the screen or cannot move
    - open the chat and ask something: he thinks, then talks
    - light and dark theme; with "reduce motion" switched on he is a still picture
 
