@@ -1,0 +1,216 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 6aaf800..eedc50a 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -41,5 +41,6 @@
+ - Every figure on the public pages carries its context next to it. Do not add a number, client or result that is not already in data/cases.ts without the owner's word.
+ - Anything that moves with the scroll uses useTick or useScrub from motion.ts and writes to the element directly; do not add another scroll library or listener. Everything has a still version for people who ask for less motion.
+ - The free Claude skills on /skills and their shelf on the Lab page both read src/site/data/skills.ts (import-free, the build reads it); each skill and folder needs a zip of the same name in public/site/skills.
+-- The opening screen is src/site/opening: screen.ts and screen.css are put into every page by plugins/opening.ts, before the app, its styles and its font have loaded, so they import nothing and write their colours and letter shapes out. Home shows the five moments and lands on the last word of the headline (.v-stay in Hero.tsx); every other public page draws the monogram and lands on the menu's logo. It leaves when Site.tsx calls pageStands(), plays once per visit, and shows again with ?opening in the address. If the headline's font, weight or spacing changes, the letters in screen.ts have to be cut again.
++- The home hero (src/site/Hero.tsx) reads in one column: his name (hero/Nameplate.tsx), the headline, one industry after another (hero/Industries.tsx holds the list), Dublin with its skyline (hero/Dublin.tsx), one button. The large name is real text; hero/grains.ts draws over it with WebGL and removes itself, leaving the text, if the graphics card fails, is too slow or less motion is asked for. What is seen there is hidden from screen readers and said once in the sentence SAID. The layout is measured in --u (site.css) and splits by the shape of the screen, lying or upright, not by its width.
++- The opening screen is src/site/opening: screen.ts and screen.css are put into every page by plugins/opening.ts, before the app, its styles and its font have loaded, so they import nothing and write their colours and letter shapes out. Home shows the five moments and lands on the last word of the headline (.v-stay in Hero.tsx); every other public page draws the monogram and lands on the menu's logo. It leaves when Site.tsx calls pageStands(), plays once per visit, and shows again with ?opening in the address. If the headline's font, weight or spacing changes, the letters in screen.ts have to be cut again. It says v-leaving when it starts to lift, which is when the name in the hero starts to gather.
+ - Nothing that measures people may load, save or send anything before readChoice("analytics") is "granted" (src/lib/consent.ts), in any country. The question itself is src/components/CookieConsent.tsx: it is asked on the public pages only, after the visitor starts to scroll, and folds into a small tab if left alone. "No" and "Yes" must stay the same size, colour and distance away. A new measuring tool, cookie or saved ID has to be added to the question's details, to PrivacyPage.tsx and to the clear-up list in src/lib/consentedTracking.ts.
+diff --git a/src/site/Hero.tsx b/src/site/Hero.tsx
+index 5865422..2327e59 100644
+--- a/src/site/Hero.tsx
++++ b/src/site/Hero.tsx
+@@ -1,11 +1,15 @@
+ import { Fragment, useEffect, useRef, useState } from "react";
+ import HeroCharacter from "@/site/parts/HeroCharacter";
+ import { useDarkTheme } from "@/hooks/useDarkTheme";
++import Dublin from "./hero/Dublin";
++import Industries, { INDUSTRIES } from "./hero/Industries";
++import Nameplate, { type NameplateHandle } from "./hero/Nameplate";
+ import { landing } from "./Moments";
+ import { clamp, ramp, scrollToY, useScrub } from "./motion";
+ import { onceOpen } from "./opening";
+ 
+-const INTRO = "I'm Ambar Utkarsh, a product leader in Dublin.";
++/** what the name, the changing industry and the drawn city say together, for people who listen to the page */
++const SAID = `Ambar Utkarsh. Led products end to end in ${INDUSTRIES.slice(0, -1).join(", ")} and ${INDUSTRIES[INDUSTRIES.length - 1]}, based in Dublin.`;
+ const SeeWork = () => <a href="#moments" className="v-button" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("see-work")); }}>See the work</a>;
+ 
+ /** He starts to move a moment after the page has settled; until then the resting picture stands in the same place. */
+@@ -27,14 +31,14 @@ const Words = ({ children }: { children: string }) => <>{children.split(" ").map
+ const Stay = ({ at }: { at: React.RefObject<HTMLSpanElement> }) => <span className="v-stay" ref={at}>stay.<i /></span>;
+ 
+ /**
+- * The opening: he stands in the middle of the room, the headline under him, one button. What else there is to say
+- * comes later (Doors.tsx). With `lead` it lies on top of the first chapter: evening falls in the room, everything goes but the
++ * The opening: his name in large letters behind him, and one column to read beside him (under him on a phone): what he
++ * does, where he has done it, one button. What else there is to say comes later (Doors.tsx). With `lead` it lies on top of the first chapter: evening falls in the room, everything goes but the
+  * last word of the headline, and that word grows until it is the word the dots spell underneath.
+  */
+ export default function Hero({ lead = 0 }: { lead?: number }) {
+   const dark = useDarkTheme(), over = lead > 0;
+   const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), night = useRef<HTMLImageElement>(null), veil = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null);
+-  const word = useRef<HTMLSpanElement>(null), fly = useRef<HTMLDivElement>(null), white = useRef<HTMLSpanElement>(null), him = useRef<HTMLDivElement>(null);
++  const word = useRef<HTMLSpanElement>(null), fly = useRef<HTMLDivElement>(null), white = useRef<HTMLSpanElement>(null), him = useRef<HTMLDivElement>(null), name = useRef<NameplateHandle>(null);
+   const was = useRef(-1), path = useRef<{ x: number; y: number; k: number; tx: number; ty: number } | null>(null), [gone, setGone] = useState(false);
+ 
+   // where the word is in the headline, and where it has to land
+@@ -68,6 +72,7 @@ export default function Hero({ lead = 0 }: { lead?: number }) {
+     style(night.current, ramp(p, 0.02, 0.46));
+     style(veil.current, 1 - ramp(p, 0.1, 0.38));
+     style(body.current, 1 - went, `translate3d(0, ${(-40 * went).toFixed(1)}px, 0)`);
++    name.current?.slide(clamp((p - 0.01) / 0.32));
+     // if he stepped down he would walk through the headline, so he fades back before the word sets off
+     style(him.current, 1 - ramp(p, 0.03, 0.22), `translate3d(0, ${(5 * went).toFixed(2)}%, 0)`);
+     if (room.current) room.current.style.transform = `scale(${(1 + p * 0.09).toFixed(4)})`;
+@@ -94,9 +99,15 @@ export default function Hero({ lead = 0 }: { lead?: number }) {
+             {(dark || over) && <img key={dark ? "n" : "d"} ref={dark ? undefined : night} {...picture("night")} style={dark ? undefined : { opacity: 0 }} loading={dark ? "eager" : "lazy"} />}
+           </div>
+           <div className="v-room-light" ref={veil} aria-hidden="true" />
++          <Nameplate ref={name} dark={dark} />
+           <div className="v-hero-him" ref={him} style={gone ? { display: "none" } : undefined}><Him /></div>
+           <div className="v-hero-body" ref={body}>
+-            <div className="rail v-hero-grid"><div className="v-hero-text"><h1><Words>I build the products</Words><span className="v-line"><Words>that make customers</Words><Stay at={word} /></span></h1><p>{INTRO}</p><div className="v-actions"><SeeWork /></div></div></div>
++            <div className="rail v-hero-grid"><div className="v-hero-text">
++              <h1><span className="v-line"><Words>12+ years building</Words></span><span className="v-line"><Words>products that make</Words></span><span className="v-line"><Words>customers</Words><Stay at={word} /></span></h1>
++              <p className="v-lede" aria-hidden="true"><span>Led products end to end in <Industries on={!gone} /></span><span>based in <Dublin /></span></p>
++              <p className="sr-only">{SAID}</p>
++              <div className="v-actions"><SeeWork /></div>
++            </div></div>
+           </div>
+         </div>
+         {over && <div className="v-fly" ref={fly} aria-hidden="true"><span>stay.<i /></span><span ref={white}>stay<em>.</em></span></div>}
+diff --git a/src/site/opening/screen.ts b/src/site/opening/screen.ts
+index a4a0bba..c10d3c8 100644
+--- a/src/site/opening/screen.ts
++++ b/src/site/opening/screen.ts
+@@ -133,11 +133,13 @@ function open() {
+       // once it is there, drawn again at its real size, so that it is as sharp as the headline
+       const flight = moves[moves.length - 1];
+       setTimeout(() => { under.style.transform = there; flight.cancel(); }, FLY + 10);
++      dispatchEvent(new Event("v-leaving"));      // his name starts to gather (hero/Nameplate.tsx)
+       const rise = H + curve, slow = { delay: 40, easing: LIFT };
+       move($(".v-enter-panel"), [{ transform: "none" }, { transform: `translateY(${-rise}px)` }], FLY + 60, slow);
+       move($(".v-enter-still"), [{ transform: "none" }, { transform: `translateY(${rise}px)` }], FLY + 60, slow);
+       move(word, [{ opacity: 0 }, { opacity: 0 }], 1);
+       move($(".v-hero-him", hero), [{ opacity: 0, transform: "translateY(9%)" }, { opacity: 1, transform: "none" }], 900, { delay: 260 });
++      fade($(".v-name", hero), 300, 500);
+       all(".v-w", hero).forEach((w, i) => appear(w, 570 + i * 32, "translateY(.5em)"));
+       appear($(".v-hero-text > p", hero), 690); appear($(".v-actions", hero), 760);
+       fade($(".v-bar", document), 600, 350);
+diff --git a/src/site/styles/site.css b/src/site/styles/site.css
+index d48dfa1..c27d552 100644
+--- a/src/site/styles/site.css
++++ b/src/site/styles/site.css
+@@ -617,48 +617,80 @@ html.au-site body { background: var(--bg); }
+ @media (max-width: 480px) { .v-minute-button { font-size: 15px !important; } }
+ @media (prefers-reduced-motion: reduce) { .v *, .v-bar, .v-bar *, .v-story, .v-story *, .v-minute, .v-minute *, .v-index, .v-index *, .v-pill, .v-pill *, .v-pill::before, .v-pill::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; } }
+ 
+-/* ==== the opening, face to face: he stands in the middle, the words under him ==== */
+-.v-hero .v-hero-grid { grid-template-columns: minmax(0, 1fr); }
+-.v-hero .v-hero-text { max-width: none; }
++/* ==== the opening: his name behind him, the words beside him, or under him on an upright screen ==== */
++/* --u is one pixel of the drawing this was laid out on: 1440 by 900 lying, 390 by 730 standing */
++.v-hero { --u: min(100vw / 1440, 100svh / 900); --edge: calc(max(var(--g), (100vw - 1296 * var(--u)) / 2)); }
++.v-hero .v-scene { display: block; }
++.v-hero .v-room img { height: 100%; object-position: 54% 40%; }
++.v-hero .v-room-light { z-index: 1; background: linear-gradient(to top, hsl(var(--surface)) 40%, hsl(var(--surface) / .86) 52%, hsl(var(--surface) / .66) 75%, hsl(var(--surface) / .6)); }
++.v-name { position: absolute; inset: 0; z-index: 2; pointer-events: none; user-select: none; }
++.v-name canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
++.v-name span { position: absolute; font-weight: 900; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
++.v-name span:first-child { color: #1d4fd7; }
++.dark .v-name span:first-child { color: var(--lime-1); }
++.v-hero .v-hero-him.v-hero-him { order: 0; z-index: 2; margin: 0; scale: none; }
++.v-hero .v-hero-him > div, .v-hero .v-hero-him > div > div, .v-hero .v-him-still img { width: 100%; max-width: none; height: 100%; }
++/* his greeting stays off his name */
++.v-hero .v-hero-him [data-testid="hero-hi"] { left: 75%; bottom: 52%; }
++.v-hero .v-hero-body { pointer-events: none; }
++.v-hero .v-hero-grid { display: block; width: auto; margin: 0; padding: 0; }
++.v-hero .v-hero-text { max-width: none; padding: 0; margin: 0; }
++.v-hero .v-actions > * { pointer-events: auto; }
++.v-hero .v-hero-text h1 { max-width: none; line-height: 1; }
++.v-hero .v-line { display: block; white-space: nowrap; }
++.v-hero .v-hero-text .v-lede { max-width: none; line-height: 1.4; }
++.v-lede > span { display: block; white-space: nowrap; }
++.v-lede > span + span { margin-top: .1em; }
++.v-industry { position: relative; display: inline-block; font-weight: 750; letter-spacing: -.015em; color: var(--link); }
++.v-industry span { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(.38em); }
++.v-industry span[data-is="on"] { opacity: 1; transform: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1) .16s, opacity .45s .16s; }
++.v-industry span[data-is="off"] { transform: translateY(-.38em); transition: transform .4s cubic-bezier(.5, 0, .8, .4), opacity .28s; }
++.v-lede > span:has([data-still]) { white-space: normal; }
++.v-industry[data-still] { display: inline; }
++.v-dublin { display: inline-block; height: 2.4em; width: auto; margin-left: .1em; vertical-align: -.248em; overflow: visible; }
++.v-dublin text { font-family: var(--font-body); }
++.v-dublin-high { stop-color: #4a5270; } .v-dublin-low { stop-color: #737c9c; }
++.v-dublin-lit { fill: #c3c9dc; color: #c3c9dc; } .v-dublin-shade { fill: #12151f; color: #12151f; } .v-dublin-city { fill: #262c42; color: #262c42; }
++.dark .v-dublin-high { stop-color: #dfe3f0; } .dark .v-dublin-low { stop-color: #a3acc9; }
++.dark .v-dublin-lit { fill: #fff; color: #fff; } .dark .v-dublin-city { fill: #46506f; color: #46506f; }
+ 
+-.v-hero .v-room img { object-position: 54% 40%; }
+-.v-hero .v-room-light { z-index: 2; background: linear-gradient(to top, hsl(var(--surface)) 34%, hsl(var(--surface) / .93) 38%, hsl(var(--surface) / .5) 46%, transparent 58%), linear-gradient(to bottom, hsl(var(--surface) / .5), transparent 120px); }
+-.v-hero .v-hero-text { display: grid; justify-items: center; text-align: center; }
+-.v-hero .v-hero-text h1, .v-hero .v-hero-text p { max-width: none; }
+-@media (min-width: 768px) {
+-  .v-hero .v-line { display: block; white-space: nowrap; }
++@media (min-aspect-ratio: 1/1) {
++  .v-hero { --top: calc(max(100 * var(--u) + 6px, 70px) + .5 * max(0px, 100svh - 900 * var(--u))); }      /* closer to him where the screen is tall for its width */
++  .v-name span:first-child { left: calc(var(--edge) - 2 * var(--u)); top: calc(var(--top) - 30.75 * var(--u)); font-size: calc(205 * var(--u)); }
++  .v-name span:nth-child(2) { right: calc(var(--edge) - var(--u)); top: calc(var(--top) + 133.5 * var(--u)); font-size: calc(162 * var(--u)); }
++  .v-hero .v-hero-him.v-hero-him { position: absolute; left: auto; right: calc(var(--edge) + 52 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(620 * var(--u)); height: calc(620 * var(--u)); }
++  .v-hero .v-hero-body { position: absolute; inset: 0; display: block; min-height: 0; }
++  .v-hero .v-hero-text { position: absolute; left: var(--edge); bottom: calc(60 * var(--u)); display: block; width: auto; text-align: left; }
++  .v-hero .v-hero-text h1 { font-size: calc(70 * var(--u)); }
++  .v-hero .v-hero-text .v-lede { margin-block: calc(24 * var(--u)); font-size: max(15px, 25 * var(--u)); }
++  .v-lede > span:has([data-still]) { max-width: calc(610 * var(--u)); }
+ }
+-@media (min-width: 1024px) {
+-  .v-hero .v-hero-him { --k: clamp(.7, calc(100svh / 765px), 1.8); left: 50%; bottom: 33svh; }
+-  .v-hero .v-hero-grid { align-items: end; padding-block: 84px clamp(22px, 4.6svh, 56px); }
+-  .v-hero .v-hero-text h1 { font-size: clamp(38px, min(5.8vw, 9.2svh), 104px); }
+-  .v-hero .v-hero-text p { margin-block: clamp(10px, 1.9svh, 22px) clamp(12px, 2.3svh, 28px); font-size: clamp(18px, 1.5vw, 24px); }
++/* a phone held sideways */
++@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
++  .v-hero { --top: 44px; }
++  .v-hero .v-button { min-height: 44px; }
++  .v-hero .v-hero-text { bottom: 12px; }
++  .v-hero .v-hero-text h1 { font-size: calc(62 * var(--u)); }
++  .v-hero .v-hero-text .v-lede { margin-block: 5px 9px; }
++  .v-dublin { height: 1.8em; vertical-align: -.17em; }
+ }
+-@media (max-width: 1023px) {
+-  .v-hero .v-room img { height: 100%; }
+-  .v-hero .v-hero-him.v-hero-him { order: 1; width: min(94vw, 47svh, 640px); height: min(94vw, 47svh, 640px); margin: 66px auto -8svh; }
+-  .v-hero .v-hero-text { order: 2; margin-top: auto; padding: 0 0 max(28px, 5svh); }
+-  .v-hero .v-hero-text h1 { font-size: clamp(34px, min(11.2vw, 5.8svh), 62px); }
+-  .v-hero .v-hero-text p { margin-block: 12px 20px; font-size: clamp(18px, 2.6vw, 23px); }
+-  .v-hero .v-room-light { background: linear-gradient(to top, hsl(var(--surface)) 40%, hsl(var(--surface) / .9) 45%, hsl(var(--surface) / .4) 53%, transparent 64%), linear-gradient(to bottom, hsl(var(--surface) / .5), transparent 100px); }
+-  .v-hero .v-him-still, .v-hero .v-hero-him > div > div { max-width: none; }
++@media not all and (min-aspect-ratio: 1/1) {
++  .v-hero { --u: clamp(.72px, min(100vw / 390, (100svh - 160px) / 575), 2.4px); --edge: calc((100vw - 350 * var(--u)) / 2); --top: 76px; }
++  .v-hero .v-scene { display: flex; flex-direction: column; }
++  .v-hero .v-room-light { background: linear-gradient(to top, hsl(var(--surface)) 42%, hsl(var(--surface) / .8) 56%, hsl(var(--surface) / .55)); }
++  .v-name span:first-child { left: calc(var(--edge) - var(--u)); top: calc(var(--top) - 10.2 * var(--u)); font-size: calc(68.2 * var(--u)); }
++  .v-name span:nth-child(2) { right: calc(var(--edge) - .6 * var(--u)); top: calc(var(--top) + 43.4 * var(--u)); font-size: calc(60.9 * var(--u)); }
++  /* as wide as the screen, so that only his shirt fades out and not a waving hand */
++  .v-hero .v-hero-him.v-hero-him { position: relative; left: auto; bottom: auto; flex: none; width: 100%; height: calc(302 * var(--u)); margin-top: calc(var(--top) + 41 * var(--u)); -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
++  .v-hero .v-hero-him > div { position: absolute; left: calc(50% - 160 * var(--u)); top: calc(40 * var(--u)); bottom: auto; width: calc(320 * var(--u)); height: calc(320 * var(--u)); }
++  .v-hero .v-hero-body { position: relative; display: block; min-height: 0; padding-bottom: 28px; }
++  .v-hero .v-hero-text { position: relative; display: block; width: min(100vw - 2 * var(--g), 350 * var(--u)); margin: calc(10 * var(--u)) auto 0; text-align: left; }
++  .v-hero .v-hero-text h1 { font-size: calc(39 * var(--u)); }
++  .v-hero .v-hero-text .v-lede { margin-block: calc(16 * var(--u)) calc(18 * var(--u)); font-size: max(16px, 17.5 * var(--u)); }
+ }
+ 
+-@media (min-width: 640px) and (max-width: 1023px) {
+-  .v-hero .v-hero-text h1 { font-size: 7.1vw; }
+-  .v-hero .v-hero-him.v-hero-him { width: min(94vw, 62svh); height: min(94vw, 62svh); margin-top: 60px; }
+-  .v-hero .v-room-light { background: linear-gradient(to top, hsl(var(--surface)) 32%, hsl(var(--surface) / .9) 37%, hsl(var(--surface) / .4) 45%, transparent 56%), linear-gradient(to bottom, hsl(var(--surface) / .5), transparent 100px); }
+-}
+-
+-/* a phone held sideways: small enough that the button is still on the first screen */
+-@media (max-width: 1023px) and (max-height: 480px) {
+-  .v-hero .v-hero-him.v-hero-him { width: 46svh; height: 46svh; margin: 46px auto -11svh; }
+-  .v-hero .v-hero-text { padding-bottom: 14px; }
+-  .v-hero .v-line { display: block; white-space: nowrap; }
+-  .v-hero .v-hero-text h1 { font-size: min(7.1vw, 9.4svh); }
+-  .v-hero .v-hero-text p { margin-block: 6px 10px; font-size: 17px; }
+-  .v-hero .v-room-light { background: linear-gradient(to top, hsl(var(--surface)) 44%, hsl(var(--surface) / .9) 49%, hsl(var(--surface) / .4) 56%, transparent 66%), linear-gradient(to bottom, hsl(var(--surface) / .5), transparent 80px); }
+-}
++/* the longest industry does not fit next to the words here */
++@media (max-width: 359px) { .v-industry { display: block; } }
+ 
+ /* what used to share the first screen */
+ .v-doors { padding-top: var(--gap); }
