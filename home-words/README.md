@@ -11,6 +11,9 @@ site is a Lovable project, not this repository, so installing means applying it 
 patch -p1 < /path/to/home-words/changes.patch
 ```
 
+`round-2.patch` comes after it: a smaller name, one plain line about Dublin, the big word under its heading at every size,
+the revenue first under Conversion, and the same five sectors everywhere.
+
 The words of the five examples are in `src/site/moments.ts`. The figures on the Work page are in `src/site/figures.ts`.
 
 **Way back:** in Lovable, History, the version before this one, Revert, Publish.

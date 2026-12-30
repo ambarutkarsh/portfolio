@@ -1,0 +1,277 @@
+diff --git a/public/llms.txt b/public/llms.txt
+index 8eb3235..226a8eb 100644
+--- a/public/llms.txt
++++ b/public/llms.txt
+@@ -9,10 +9,10 @@ Full text of every page: https://ambarutkarsh.com/llms-full.txt
+ ## Pages
+ 
+ - [Ambar Utkarsh | Product Leader in Dublin, Ireland](https://ambarutkarsh.com/): 12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin.
+-- [Work | Ambar Utkarsh](https://ambarutkarsh.com/work): 12+ years of product leadership across health insurance, fintech, media and eCommerce: the career role by role, selected professional work, a case spotlight, personal projects and credentials.
++- [Work | Ambar Utkarsh](https://ambarutkarsh.com/work): 12+ years building products in insurtech, fintech, B2B SaaS, eCommerce and entertainment: the career role by role, selected professional work, a case spotlight, personal projects and credentials.
+ - [Insights | Ambar Utkarsh](https://ambarutkarsh.com/insights): The Product Lens: a weekly letter by Ambar Utkarsh on product management in regulated industries, plus teardowns of Revolut, Monzo, Netflix, Spotify and Airbnb.
+ - [AI Lab — Agents, Experiments & Prototypes | Ambar Utkarsh](https://ambarutkarsh.com/ai-lab): AI agents, daily PM decision games, product intelligence tools and working prototypes you can try — built and maintained by Ambar Utkarsh.
+-- [About Ambar Utkarsh — Product Leader based in Dublin](https://ambarutkarsh.com/about): 12+ years across four industries and three countries. Based in Dublin, Ireland — career timeline, life beyond work and certifications.
++- [About Ambar Utkarsh — Product Leader based in Dublin](https://ambarutkarsh.com/about): 12+ years across five sectors and three countries. Based in Dublin, Ireland — career timeline, life beyond work and certifications.
+ - [Contact Ambar Utkarsh | Product Leader in Dublin](https://ambarutkarsh.com/contact): Get in touch with Ambar Utkarsh about product leadership roles, consulting, speaking, mentoring or AI strategy.
+ 
+ ## Newsletter — The Product Lens
+diff --git a/src/seo/seoRoutes.ts b/src/seo/seoRoutes.ts
+index 129fc1c..548eeda 100644
+--- a/src/seo/seoRoutes.ts
++++ b/src/seo/seoRoutes.ts
+@@ -58,11 +58,11 @@ const coreRoutes: SeoRoute[] = [
+     lastmod: "2026-12-25",
+     title: "Product Management Case Studies & Career | Ambar Utkarsh",
+     description:
+-      "12+ years of product leadership across health insurance, fintech, media and eCommerce: the career role by role, selected professional work, a case spotlight, personal projects and credentials.",
++      "12+ years building products in insurtech, fintech, B2B SaaS, eCommerce and entertainment: the career role by role, selected professional work, a case spotlight, personal projects and credentials.",
+     type: "website",
+     staticBody: `
+       <h1>Work</h1>
+-      <p>What I have built and led. Product leadership across health insurance, fintech and B2B SaaS, role by role. Currently at Star Health owning retention and growth for a €1.6B renewal portfolio, after AIA in Kuala Lumpur, HT Media's Shine.com, Hungama and Snapdeal.</p>
++      <p>What I have built and led. 12+ years building products in insurtech, fintech, B2B SaaS, eCommerce and entertainment, role by role. Currently at Star Health owning retention and growth for a €1.6B renewal portfolio, after AIA in Kuala Lumpur, HT Media's Shine.com, Hungama and Snapdeal.</p>
+       <p>Based in Dublin, Ireland — open to product leadership roles in Ireland and the EU, no visa sponsorship required.</p>
+       <p>Skills that delivered, era by era: consumer scale at Snapdeal and Hungama (2014–2018), marketplaces to insurance at Shine.com and AIA Malaysia (2018–2023), and retention at scale at Star Health (2023–now).</p>
+       <p>Selected professional work states the problem, my role and the measurable result: SME health quoting from a 48-hour wait to a 30-second answer, the omnichannel renewal journey, a GMC employer portal, semantic job search and recommendation systems. Alongside it are the products I build myself.</p>
+@@ -147,13 +147,13 @@ const coreRoutes: SeoRoute[] = [
+     lastmod: "2026-12-25",
+     title: "About Ambar Utkarsh — Product Leader based in Dublin",
+     description:
+-      "12+ years across four industries and three countries. Based in Dublin, Ireland — career timeline, life beyond work and certifications.",
++      "12+ years across five sectors and three countries. Based in Dublin, Ireland — career timeline, life beyond work and certifications.",
+     ogImage: `${SITE}/og-about.jpg`,
+     type: "website",
+     jsonLd: [{ "@context": "https://schema.org", "@type": "AboutPage", "@id": `${SITE}/about#webpage`, name: "About Ambar Utkarsh", url: `${SITE}/about`, mainEntity: { "@id": PERSON_ID } }],
+     staticBody: `
+       <h1>About Ambar Utkarsh — impact-driven product leader</h1>
+-      <p>I am a product leader based in Dublin, Ireland, with 12+ years building digital products across Insurance, Fintech, Media and eCommerce. I currently work at Star Health, owning retention and growth for a €1.6B renewal portfolio. I live in Dublin, Ireland with my family and work remotely for Star Health. I am open to product leadership roles in Ireland and the EU — no visa sponsorship required.</p>
++      <p>I am a product leader based in Dublin, Ireland, with 12+ years building products in insurtech, fintech, B2B SaaS, eCommerce and entertainment. I currently work at Star Health, owning retention and growth for a €1.6B renewal portfolio. I live in Dublin, Ireland with my family and work remotely for Star Health. I am open to product leadership roles in Ireland and the EU — no visa sponsorship required.</p>
+       <p>My path ran through Snapdeal, Hungama, HT Media's Shine.com, AIA in Kuala Lumpur and a stint in Sweden before returning to India. Away from work I travel, and I build aquariums, terrariums and paludariums — self-sustaining ecosystems, which is probably the product manager in me finding a hobby.</p>
+       ${list(["The journey so far", "Life beyond work", "Giving back", "What I'm building now", "Let's connect"])}`,
+   },
+diff --git a/src/site/Hero.tsx b/src/site/Hero.tsx
+index 174c187..ecf498b 100644
+--- a/src/site/Hero.tsx
++++ b/src/site/Hero.tsx
+@@ -1,15 +1,14 @@
+ import { Fragment, useEffect, useRef, useState } from "react";
+ import HeroCharacter from "@/site/parts/HeroCharacter";
+ import { useDarkTheme } from "@/hooks/useDarkTheme";
+-import Dublin from "./hero/Dublin";
+ import Industries, { INDUSTRIES } from "./hero/Industries";
+ import Nameplate, { type NameplateHandle } from "./hero/Nameplate";
+ import { landing } from "./Moments";
+ import { clamp, ramp, scrollToY, useScrub } from "./motion";
+ import { onceOpen } from "./opening";
+ 
+-/** what the name, the changing industry and the drawn city say together, for people who listen to the page */
+-const SAID = `Ambar Utkarsh. Led products end to end in ${INDUSTRIES.slice(0, -1).join(", ")} and ${INDUSTRIES[INDUSTRIES.length - 1]}, based in Dublin.`;
++/** what the name, the changing industry say together, for people who listen to the page */
++const SAID = `Ambar Utkarsh. I've led products end to end in ${INDUSTRIES.slice(0, -1).join(", ")} and ${INDUSTRIES[INDUSTRIES.length - 1]}, currently based in Dublin, Ireland.`;
+ const SeeWork = () => <a href="#moments" className="v-button" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event("see-work")); }}>See the work</a>;
+ 
+ /** He starts to move a moment after the page has settled; until then the resting picture stands in the same place. */
+@@ -104,7 +103,7 @@ export default function Hero({ lead = 0 }: { lead?: number }) {
+           <div className="v-hero-body" ref={body}>
+             <div className="rail v-hero-grid"><div className="v-hero-text">
+               <h1><span className="v-line"><Words>12+ years building products</Words></span><span className="v-line"><Words>that make customers</Words><Stay at={word} /></span></h1>
+-              <p className="v-lede" aria-hidden="true"><span>Led products end to end in <Industries on={!gone} /></span><span>based in <Dublin /></span></p>
++              <p className="v-lede" aria-hidden="true"><span>I've led products end to end in <Industries on={!gone} /></span> <span>currently based in Dublin, Ireland.</span></p>
+               <p className="sr-only">{SAID}</p>
+               <div className="v-actions"><SeeWork /></div>
+             </div></div>
+diff --git a/src/site/Minute.tsx b/src/site/Minute.tsx
+index 7a5e11e..a5d1550 100644
+--- a/src/site/Minute.tsx
++++ b/src/site/Minute.tsx
+@@ -72,7 +72,7 @@ export default function Minute() {
+           <Dialog.Close className="v-minute-close" aria-label="Close"><X size={22} aria-hidden="true" /></Dialog.Close>
+           <div className="v-minute-who">
+             <Dialog.Title>Ambar Utkarsh, in 60 seconds</Dialog.Title>
+-            <p>Product leader in Dublin. Twelve years in insurance, fintech, media and retail. Full right to work, no sponsorship needed.</p>
++            <p>Product leader in Dublin. 12+ years in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Full right to work, no sponsorship needed.</p>
+           </div>
+           <Film stage={stage} setStage={setStage} />
+           <div className="v-minute-what">
+diff --git a/src/site/Moments.tsx b/src/site/Moments.tsx
+index c5a7e7e..6b82283 100644
+--- a/src/site/Moments.tsx
++++ b/src/site/Moments.tsx
+@@ -17,10 +17,14 @@ function pictureAt(s: number) {
+   return 2 * k - 1 + ramp(u, 0.2, 0.52) + ramp(u, 0.72, 1);
+ }
+ 
++/** how far down the headings over the big word reach, so that the word starts under them */
++const headed = () => typeof document === "undefined" ? 0 : Math.max(0, ...[...document.querySelectorAll<HTMLElement>(".v-moments .v-step-open")].map((el) => el.offsetTop + el.offsetHeight));
++
+ export function layout(w: number, h: number) {
+   const wide = w >= 900, gutter = clamp(w * 0.05, 20, 80), rail = Math.min(w - gutter * 2, 1320), left = (w - rail) / 2;
+   const box: Box = wide ? { x: left + rail * 0.43, y: h * 0.16, w: rail * 0.57, h: h * 0.62 } : { x: gutter, y: h < 700 ? 64 : 72, w: w - gutter * 2, h: h * (h > 1000 ? 0.38 : h < 700 ? 0.25 : 0.3) };
+-  const word: Box = wide ? { x: left, y: h * 0.355, w: rail, h: h * 0.575 } : { x: gutter, y: h * 0.36, w: w - gutter * 2, h: h * 0.34 };
++  const from = Math.max(h * (wide ? 0.355 : 0.36), headed() + h * 0.045), to = Math.max(h * (wide ? 0.93 : 0.7), from + h * 0.2);
++  const word: Box = wide ? { x: left, y: from, w: rail, h: to - from } : { x: gutter, y: from, w: w - gutter * 2, h: to - from };
+   return { box, word };
+ }
+ 
+diff --git a/src/site/data/site.ts b/src/site/data/site.ts
+index 0a99bd2..c88db33 100644
+--- a/src/site/data/site.ts
++++ b/src/site/data/site.ts
+@@ -8,9 +8,9 @@ export const NAV = [
+ 
+ export const FACTS = [
+   { k: "Based in", v: "Dublin, Ireland" },
+-  { k: "Right to work", v: "Full, no sponsorship needed" },
++  { k: "Right to work", v: "Full, no sponsorship needed now or in future" },
+   { k: "Experience", v: "12+ years in product" },
+-  { k: "Sectors", v: "Insurance, fintech, media, retail" },
++  { k: "Sectors", v: "Insurtech, fintech, B2B SaaS, eCommerce, entertainment" },
+ ];
+ 
+ /** The headline figures. Each says what it covers, so nobody has to guess what it claims. */
+diff --git a/src/site/hero/Dublin.tsx b/src/site/hero/Dublin.tsx
+deleted file mode 100644
+index 8a73f8b..0000000
+--- a/src/site/hero/Dublin.tsx
++++ /dev/null
+@@ -1,22 +0,0 @@
+-/** The skyline inside the word, west to east: the Samuel Beckett Bridge, the Ha'penny Bridge, the Custom House, the Spire, the Poolbeg chimneys, a Georgian terrace. */
+-const LINES: [number, string][] = [
+-  [5, "M20 92C22 60 34 34 66 20 M86 98Q121 62 158 98"],
+-  [4, "M2 92H84"],
+-  [2, "M86 86Q121 50 158 86"],
+-  [1.3, "M64.0 21.0L80.0 92 M59.4 26.6L74.6 92 M54.8 32.2L69.2 92 M50.2 37.8L63.8 92 M45.6 43.4L58.4 92 M41.0 49.0L53.0 92 M36.4 54.6L47.6 92 M31.8 60.2L42.2 92 M27.2 65.8L36.8 92 M92 80.5V92.5 M99 75.3V87.3 M106 71.6V83.6 M113 69.1V81.1 M120 68.1V80.1 M127 68.3V80.3 M134 70.0V82.0 M141 73.0V85.0 M148 77.4V89.4 M155 83.1V95.1"],
+-];
+-const SOLID = "M178 84V66H208V84Z M180 66Q193 34 206 66Z M238 118L243 4L248 118Z M0 100h90v18h-90Z M86 104h72v14h-72Z M160 84h68v34h-68Z M191 34h4v18h-4Z M229 98h30v20h-30Z M268 50h8v68h-8Z M281 58h8v60h-8Z M296 66h66v52h-66Z M302 58h7v10h-7Z M330 58h7v10h-7Z M350 58h7v10h-7Z M362 96h90v22h-90Z";
+-const Skyline = ({ tone, shift = 0 }: { tone: string; shift?: number }) => <g className={tone} transform={shift ? `translate(${shift} ${shift})` : undefined}><path d={SOLID} />{LINES.map(([w, d]) => <path key={w} d={d} fill="none" stroke="currentColor" strokeWidth={w} />)}</g>;
+-
+-/** "Dublin." with the city pressed into its letters: the same skyline three times, a lit edge and a shaded edge under the face. */
+-export default function Dublin() {
+-  return (
+-    <svg className="v-dublin" viewBox="0 -7 452 126" aria-hidden="true">
+-      <defs>
+-        <clipPath id="v-dublin-cut"><text x="-5" y="106" fontWeight="900" fontSize="134" letterSpacing="-5.5">Dublin.</text></clipPath>
+-        <linearGradient id="v-dublin-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="v-dublin-high" /><stop offset="1" className="v-dublin-low" /></linearGradient>
+-      </defs>
+-      <g clipPath="url(#v-dublin-cut)"><rect y="-7" width="452" height="126" fill="url(#v-dublin-sky)" /><Skyline tone="v-dublin-lit" shift={-1.3} /><Skyline tone="v-dublin-shade" shift={1.2} /><Skyline tone="v-dublin-city" /></g>
+-    </svg>
+-  );
+-}
+diff --git a/src/site/moments.ts b/src/site/moments.ts
+index 84e4f9d..5486927 100644
+--- a/src/site/moments.ts
++++ b/src/site/moments.ts
+@@ -17,8 +17,8 @@ export const MOMENTS: Moment[] = [
+     text: "I launched the Hungama Music app and mobile site in markets including the UAE, Bangladesh, Thailand, Fiji and Nepal, and led more than 10 new features.",
+     to: "2M+", unit: "people using the platform every day", before: "One home market", after: "Five more countries", note: "An illustration of the idea, not user data" },
+   { word: "Conversion", slug: "semantic-job-search", where: "Shine.com, HT Media", title: "I helped recruiters turn a search into a shortlist.",
+-    text: "Keyword search missed good candidates. I launched six new features, including AI matching that looks at experience, not just keywords.",
+-    to: "6", unit: "new features, on a platform earning about €250K a month", before: "Matching the words", after: "Matching the meaning", note: "An illustration of the idea, not search data" },
++    text: "Keyword search missed good candidates. I launched AI matching that looks at experience, not just keywords.",
++    to: "~€250K", unit: "monthly platform revenue, supported by 6 new features", before: "Matching the words", after: "Matching the meaning", note: "An illustration of the idea, not search data" },
+   { word: "Service", slug: "agent-led-digital", where: "AIA Malaysia", title: "I made it easier for customers to help themselves.",
+     text: "Policyholders relied on agents for almost everything. I led the move to one app and one portal, with a chatbot to get people started.",
+     from: "45%", to: "67%", unit: "policyholder engagement, in 12 months", before: "The whole sheet is policyholders. 45% were engaged", after: "67% of the same sheet", note: "977K policyholders. Each dot is about 170 people" },
+diff --git a/src/site/styles/site.css b/src/site/styles/site.css
+index 82a7c8d..9b9d04a 100644
+--- a/src/site/styles/site.css
++++ b/src/site/styles/site.css
+@@ -181,7 +181,8 @@ html.au-site body { background: var(--bg); }
+ .v-step { position: absolute; left: 0; top: 47%; width: 37%; translate: 0 -50%; opacity: 0; transform: translateY(36px); pointer-events: none; transition: opacity .28s, transform .6s var(--out); }
+ .v-step[data-past="true"] { transform: translateY(-36px); }
+ .v-step[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s .12s, transform .8s .08s var(--out); }
+-.v-step-open { top: clamp(92px, 12svh, 132px); width: 100%; translate: none; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px 32px; align-items: end; }
++.v-step-open { top: clamp(92px, 12svh, 132px); width: 100%; translate: none; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 16px 32px; align-items: end; }
++.au.v .v-step-open h2 { max-width: 17.5em; font-size: clamp(30px, min(4.2vw, 7.4svh), 64px); line-height: 1.02; }
+ .v-step-open p { max-width: 26em; padding-bottom: 6px; font-size: clamp(18px, 1.4vw, 21px); }
+ .v-step-open a { color: #fff; font-weight: 650; }
+ .v-step-end { grid-template-columns: minmax(0, 1fr) auto; }
+@@ -654,17 +655,11 @@ html.au-site body { background: var(--bg); }
+ .v-industry span[data-is="off"] { transform: translateY(-.38em); transition: transform .4s cubic-bezier(.5, 0, .8, .4), opacity .28s; }
+ .v-lede > span:has([data-still]) { white-space: normal; }
+ .v-industry[data-still] { display: inline; }
+-.v-dublin { display: inline-block; height: 2.4em; width: auto; margin-left: .1em; vertical-align: -.248em; overflow: visible; }
+-.v-dublin text { font-family: var(--font-body); }
+-.v-dublin-high { stop-color: #4a5270; } .v-dublin-low { stop-color: #737c9c; }
+-.v-dublin-lit { fill: #c3c9dc; color: #c3c9dc; } .v-dublin-shade { fill: #12151f; color: #12151f; } .v-dublin-city { fill: #262c42; color: #262c42; }
+-.dark .v-dublin-high { stop-color: #dfe3f0; } .dark .v-dublin-low { stop-color: #a3acc9; }
+-.dark .v-dublin-lit { fill: #fff; color: #fff; } .dark .v-dublin-city { fill: #46506f; color: #46506f; }
+ 
+ @media (min-aspect-ratio: 1/1) {
+   .v-hero { --top: calc(max(100 * var(--u) + 6px, 70px) + .5 * max(0px, 100svh - 900 * var(--u))); }      /* closer to him where the screen is tall for its width */
+-  .v-name span:first-child { left: calc(var(--edge) - 2 * var(--u)); top: calc(var(--top) - 30.75 * var(--u)); font-size: calc(205 * var(--u)); }
+-  .v-name span:nth-child(2) { right: calc(var(--edge) - var(--u)); top: calc(var(--top) + 133.5 * var(--u)); font-size: calc(162 * var(--u)); }
++  .v-name span:first-child { left: calc(var(--edge) - 2 * var(--u)); top: calc(var(--top) + 4 * var(--u)); font-size: calc(160 * var(--u)); }
++  .v-name span:nth-child(2) { right: calc(var(--edge) + 60 * var(--u)); top: calc(var(--top) + 127 * var(--u)); font-size: calc(128 * var(--u)); }
+   .v-hero .v-hero-him.v-hero-him { position: absolute; left: auto; right: calc(var(--edge) + 52 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(620 * var(--u)); height: calc(620 * var(--u)); }
+   .v-hero .v-hero-body { position: absolute; inset: 0; display: block; min-height: 0; }
+   .v-hero .v-hero-text { position: absolute; left: var(--edge); bottom: calc(60 * var(--u)); display: block; width: auto; text-align: left; }
+@@ -679,25 +674,24 @@ html.au-site body { background: var(--bg); }
+   .v-hero .v-hero-text { bottom: 12px; }
+   .v-hero .v-hero-text h1 { font-size: calc(52 * var(--u)); }
+   .v-hero .v-hero-text .v-lede { margin-block: 5px 9px; }
+-  .v-dublin { height: 1.8em; vertical-align: -.17em; }
+ }
+ @media not all and (min-aspect-ratio: 1/1) {
+   .v-hero { --u: clamp(.72px, min(100vw / 390, (100svh - 160px) / 575), 2.4px); --edge: calc((100vw - 350 * var(--u)) / 2); --top: 76px; }
+   .v-hero .v-scene { display: flex; flex-direction: column; }
+   .v-hero .v-room-light { background: linear-gradient(to top, hsl(var(--surface)) 42%, hsl(var(--surface) / .8) 56%, hsl(var(--surface) / .55)); }
+-  .v-name span:first-child { left: calc(var(--edge) - var(--u)); top: calc(var(--top) - 10.2 * var(--u)); font-size: calc(68.2 * var(--u)); }
+-  .v-name span:nth-child(2) { right: calc(var(--edge) - .6 * var(--u)); top: calc(var(--top) + 43.4 * var(--u)); font-size: calc(60.9 * var(--u)); }
++  .v-name span:first-child { left: calc(var(--edge) - var(--u)); top: calc(var(--top) + 3 * var(--u)); font-size: calc(52 * var(--u)); }
++  .v-name span:nth-child(2) { right: calc(var(--edge) - .6 * var(--u)); top: calc(var(--top) + 47 * var(--u)); font-size: calc(46.4 * var(--u)); }
+   /* as wide as the screen, so that only his shirt fades out and not a waving hand */
+   .v-hero .v-hero-him.v-hero-him { position: relative; left: auto; bottom: auto; flex: none; width: 100%; height: calc(302 * var(--u)); margin-top: calc(var(--top) + 41 * var(--u)); -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+   .v-hero .v-hero-him > div { position: absolute; left: calc(50% - 160 * var(--u)); top: calc(40 * var(--u)); bottom: auto; width: calc(320 * var(--u)); height: calc(320 * var(--u)); }
+   .v-hero .v-hero-body { position: relative; display: block; min-height: 0; padding-bottom: 28px; }
+   .v-hero .v-hero-text { position: relative; display: block; width: min(100vw - 2 * var(--g), 350 * var(--u)); margin: calc(10 * var(--u)) auto 0; text-align: left; }
+   .v-hero .v-hero-text h1 { font-size: max(26.5 * var(--u), min(26.5px, (100vw - var(--edge) - 14px) / 12.7)); line-height: 1.08; }
+-  .v-hero .v-hero-text .v-lede { margin-block: calc(16 * var(--u)) calc(18 * var(--u)); font-size: max(16px, 18 * var(--u)); }
++  .v-hero .v-hero-text .v-lede { margin-block: calc(16 * var(--u)) calc(18 * var(--u)); font-size: max(16px, 16 * var(--u)); }
+ }
+ 
+ /* the longest industry does not fit next to the words here */
+-@media (max-width: 359px) { .v-industry { display: block; } }
++@media (max-width: 389px) { .v-industry { display: block; } }
+ 
+ /* what used to share the first screen */
+ .v-doors { padding-top: var(--gap); }
+diff --git a/src/test/examples.test.ts b/src/test/examples.test.ts
+index ef933ef..71da1ba 100644
+--- a/src/test/examples.test.ts
++++ b/src/test/examples.test.ts
+@@ -5,6 +5,8 @@ import { pageText } from "../../plugins/pageText";
+ import { CASES } from "@/site/data/cases";
+ import { FIGURES } from "@/site/figures";
+ import { MOMENTS } from "@/site/moments";
++import { INDUSTRIES } from "@/site/hero/Industries";
++import { FACTS } from "@/site/data/site";
+ import { lookup } from "@/site/story";
+ 
+ const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
+@@ -25,6 +27,9 @@ describe("one example from each company", () => {
+     expect(pageText("/")).not.toContain("undefined");
+     expect(pageText("/work")).toContain("48 hours to 30 sec");
+   });
++  it("names the same sectors in the first line and in the facts", () => {
++    expect(FACTS.find((f) => f.k === "Sectors")?.v.toLowerCase()).toBe(INDUSTRIES.join(", ").toLowerCase());
++  });
+   it("uses the latest digital contribution everywhere", () => {
+     for (const file of ["src/site/data/cases.ts", "src/data/businessVerticals.ts", "src/data/executiveBrief.ts", "src/data/portfolioData.ts", "src/data/stories.ts", "supabase/functions/_shared/knowledge.ts", "public/ireland/revolut/deck.html"]) {
+       expect(read(file), file).toContain("74.01%");
+diff --git a/src/test/homeHero.test.tsx b/src/test/homeHero.test.tsx
+index 44471ca..7293e3e 100644
+--- a/src/test/homeHero.test.tsx
++++ b/src/test/homeHero.test.tsx
+@@ -15,9 +15,9 @@ describe("the home hero", () => {
+   it("says who he is once, with every industry", () => {
+     render(<Hero />);
+     expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s+/g, " ").trim()).toBe("12+ years building products that make customers stay.");
+-    const said = screen.getByText(/^Ambar Utkarsh\. Led products end to end in/);
++    const said = screen.getByText(/^Ambar Utkarsh\. I've led products end to end in/);
+     for (const name of INDUSTRIES) expect(said.textContent).toContain(name);
+-    expect(said.textContent).toContain("based in Dublin.");
++    expect(said.textContent).toContain("currently based in Dublin, Ireland.");
+   });
+ 
+   it("keeps the drawn name and the changing words away from screen readers", () => {
