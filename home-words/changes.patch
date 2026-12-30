@@ -1,0 +1,958 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 2af4b71..618daed 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -34,7 +34,7 @@
+ 
+ - Home, Work, the case studies, Insights, newsletter articles, teardowns, AI Lab, Mentoring, About, Contact and Privacy are drawn by src/site/Site.tsx: one menu, one footer, one scroll clock (motion.ts). src/site/routes.ts decides which addresses it draws. The class, the Studio, the admin area, sign-in and the Stripe case keep the earlier shell (PortfolioApp in App.tsx).
+ - The earlier page components (src/pages/Index.tsx, Work.tsx, Newsletter.tsx, AiLab.tsx, Mentoring.tsx, About.tsx, Contact.tsx, Privacy.tsx, newsletter/NewsletterArticle.tsx, teardowns/*) are kept but not routed. To go back to them, restore the routes in App.tsx.
+-- Content of the public pages: case studies in src/site/data/cases.ts, short stories in data/stories.ts, facts, roles and principles in data/site.ts, the five moments in moments.ts, the menu in nav-data.ts, the boxes on the Work page in products.ts (their drawings in boxart.tsx; a personal project added in the admin area joins the shelf by itself), what learners say on the Mentoring page in Sayings.tsx. Newsletter editions still come from src/data/newsletterMeta.ts and newsletterEditions.ts, teardowns from src/content/teardowns and the playbook_articles table, templates from src/data/labResources.ts: adding one there is enough.
++- Content of the public pages: case studies in src/site/data/cases.ts, short stories in data/stories.ts, facts, roles and principles in data/site.ts, the five examples in moments.ts, the Work page figures in figures.ts, the menu in nav-data.ts, the boxes on the Work page in products.ts (their drawings in boxart.tsx; a personal project added in the admin area joins the shelf by itself), what learners say on the Mentoring page in Sayings.tsx. Newsletter editions still come from src/data/newsletterMeta.ts and newsletterEditions.ts, teardowns from src/content/teardowns and the playbook_articles table, templates from src/data/labResources.ts: adding one there is enough.
+ - Every case study gets its page, menu entry, search entry (src/seo/caseRoutes.ts), sitemap line and crawler text from its entry in data/cases.ts. That file must stay free of imports, because the build reads it before the app exists.
+ - Styles are in src/site/styles and load after src/index.css. A rule there must start with .au, .v- or html.au-site (the class Site.tsx sets on <html> while it is on the page), so nothing reaches the class, the Studio or the admin area.
+ - Layers: menu bar 40, dialogs 50, sign-in 100, the cookie question 45 (110 when someone opens it themselves), Ask Ambar 450, story and 60-second sheets 600.
+@@ -42,5 +42,5 @@
+ - Anything that moves with the scroll uses useTick or useScrub from motion.ts and writes to the element directly; do not add another scroll library or listener. Everything has a still version for people who ask for less motion.
+ - The free Claude skills on /skills and their shelf on the Lab page both read src/site/data/skills.ts (import-free, the build reads it); each skill and folder needs a zip of the same name in public/site/skills.
+ - The home hero is src/site/Hero.tsx and src/site/hero. The industries are a list in hero/Industries.tsx. The large name is real text; hero/grains.ts draws over it and leaves the text if WebGL fails.
+-- The opening screen is src/site/opening: screen.ts and screen.css are put into every page by plugins/opening.ts, before the app, its styles and its font have loaded, so they import nothing and write their colours and letter shapes out. Home shows the five moments and lands on the last word of the headline (.v-stay in Hero.tsx); every other public page draws the monogram and lands on the menu's logo. It leaves when Site.tsx calls pageStands(), plays once per visit, and shows again with ?opening in the address. If the headline's font, weight or spacing changes, the letters in screen.ts have to be cut again.
++- The opening screen is src/site/opening: screen.ts and screen.css are put into every page by plugins/opening.ts, before the app, its styles and its font have loaded, so they import nothing and write their colours and letter shapes out. Home shows a word for each example and lands on the last word of the headline (.v-stay in Hero.tsx); every other public page draws the monogram and lands on the menu's logo. It leaves when Site.tsx calls pageStands(), plays once per visit, and shows again with ?opening in the address. If the headline's font, weight or spacing changes, the letters in screen.ts have to be cut again.
+ - Nothing that measures people may load, save or send anything before readChoice("analytics") is "granted" (src/lib/consent.ts), in any country. The question itself is src/components/CookieConsent.tsx: it is asked on the public pages only, after the visitor starts to scroll, and folds into a small tab if left alone. "No" and "Yes" must stay the same size, colour and distance away. A new measuring tool, cookie or saved ID has to be added to the question's details, to PrivacyPage.tsx and to the clear-up list in src/lib/consentedTracking.ts.
+diff --git a/index.html b/index.html
+index b6d3b18..78050cf 100644
+--- a/index.html
++++ b/index.html
+@@ -25,7 +25,7 @@
+       })(location.pathname);
+     </script>
+     <title>Ambar Utkarsh | Product Leader in Dublin, Ireland</title>
+-    <meta name="description" content="Product leader with 12+ years in Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland — working remotely with Star Health and open to product leadership roles in Ireland and the EU. No visa sponsorship required." data-rh="true" />
++    <meta name="description" content="12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin." data-rh="true" />
+     <meta name="author" content="Ambar Utkarsh" />
+     <meta name="google-site-verification" content="9DdOeq0vLe4kj_gBNeT32nZKFmUBne3MoaDR8iEP0F4" />
+     <link rel="canonical" href="https://ambarutkarsh.com/" data-rh="true" />
+@@ -35,14 +35,14 @@
+     <meta property="og:type" content="website" data-rh="true" />
+     <meta property="og:url" content="https://ambarutkarsh.com/" data-rh="true" />
+     <meta property="og:title" content="Ambar Utkarsh | Product Leader in Dublin, Ireland" data-rh="true" />
+-    <meta property="og:description" content="Product leader with 12+ years in Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland — working remotely with Star Health and open to product leadership roles in Ireland and the EU. No visa sponsorship required." data-rh="true" />
++    <meta property="og:description" content="12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin." data-rh="true" />
+     <meta property="og:image" content="https://ambarutkarsh.com/og-home.jpg" data-rh="true" />
+     <meta property="og:image:width" content="1200" />
+     <meta property="og:image:height" content="630" />
+ 
+     <meta name="twitter:card" content="summary_large_image" />
+     <meta name="twitter:title" content="Ambar Utkarsh | Product Leader in Dublin, Ireland" data-rh="true" />
+-    <meta name="twitter:description" content="Product leader with 12+ years in Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland — working remotely with Star Health and open to product leadership roles in Ireland and the EU. No visa sponsorship required." data-rh="true" />
++    <meta name="twitter:description" content="12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin." data-rh="true" />
+     <meta name="twitter:image" content="https://ambarutkarsh.com/og-home.jpg" data-rh="true" />
+ 
+     <script>
+@@ -91,7 +91,7 @@
+         "name": "Ambar Utkarsh",
+         "jobTitle": "Senior Product Manager II",
+         "url": "https://ambarutkarsh.com/",
+-        "description": "Product leader with 12+ years building digital products at scale across Insurance, Fintech, Media and eCommerce. Currently driving retention and growth for a €1.6B renewal portfolio at Star Health. Based in Dublin, Ireland with his family, working remotely for Star Health and open to product leadership roles in Ireland and the EU. No visa sponsorship required. He writes The Product Lens, a weekly letter on product management in a regulated industry.",
++        "description": "Product leader with 12+ years building products that make customers stay, across insurtech, fintech, B2B SaaS, eCommerce and entertainment. Owns the €1.6B renewals and retention business at Star Health, working remotely from Dublin, Ireland. Open to Head of Product, Product Director and Product Lead roles in Ireland and the EU. Full permission to work in Ireland, no sponsorship needed. Writes The Product Lens, a weekly letter on product management in a regulated industry.",
+         "image": "https://ambarutkarsh.com/ambar-profile.jpg",
+         "address": {
+           "@type": "PostalAddress",
+@@ -116,6 +116,9 @@
+           "Growth Strategy",
+           "Digital Transformation",
+           "Insurtech",
++          "Fintech",
++          "B2B SaaS",
++          "eCommerce",
+           "Customer Experience"
+         ],
+         "alumniOf": [
+diff --git a/plugins/pageText.ts b/plugins/pageText.ts
+index 115e248..9acc1e6 100644
+--- a/plugins/pageText.ts
++++ b/plugins/pageText.ts
+@@ -7,7 +7,8 @@ import { parseTeardown } from "../src/lib/parseTeardown";
+ import { type Block, type Case, CASES } from "../src/site/data/cases";
+ import { FACTS, PRINCIPLES, QUOTE, ROLES, WRITING } from "../src/site/data/site";
+ import { JOURNEY } from "../src/site/journey";
+-import { MOMENTS } from "../src/site/moments.ts"; // with its ending: Vite reads its config with esbuild, which mistakes Moments.tsx for it
++import { FIGURES } from "../src/site/figures";
++import { HEADING, MOMENTS } from "../src/site/moments.ts"; // with its ending: Vite reads its config with esbuild, which mistakes Moments.tsx for it
+ import { HOME, SECTIONS } from "../src/site/nav-data";
+ 
+ /**
+@@ -80,12 +81,12 @@ function caseStudy(c: Case): string {
+ }
+ 
+ const roles = () => ROLES.map((r) => `${h3(`${r.company}: ${r.role}, ${r.years}`)}${p(r.did)}`).join("");
+-const figure = (m: (typeof MOMENTS)[number]) => `${m.from ? `${esc(m.from)} to ` : ""}${esc(m.to)} ${esc(m.unit)}`;
++const figure = (m: { from?: string; to: string; unit: string }) => `${m.from ? `${esc(m.from)} to ` : ""}${esc(m.to)} ${esc(m.unit)}`;
+ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+ 
+ const home = () => [
+-  h2("Customers slip away at five moments."),
+-  ...MOMENTS.map((m) => `${h3(m.title)}${p(m.text)}<p>${esc(m.where)}: ${figure(m)}. ${a(`/work/${m.slug}`, "Full case study")}</p>`),
++  h2(HEADING),
++  ...MOMENTS.map((m) => `${h3(m.title)}${p(m.text)}<p>${esc(m.where)}: ${figure(m)}. ${m.also ? `${esc(m.also)} ` : ""}${m.slug ? a(`/work/${m.slug}`, "Full case study") : a("/work#career", `My role at ${m.where}`)}</p>`),
+   ul(FACTS.map((f) => `${esc(f.k)}: ${esc(f.v)}`)),
+   h2("Twelve years, from consumer scale to regulated growth."), roles(),
+   h2("How I lead"), ul(PRINCIPLES.map((x) => `${esc(x.topic)}: ${esc(x.claim)} ${esc(x.proof)} ${a(`/work/${x.slug}`, x.link)}`)),
+@@ -95,7 +96,7 @@ const home = () => [
+ 
+ const work = () => [
+   h2("For companies"),
+-  ul([...MOMENTS].reverse().map((m) => { const c = CASES.find((x) => x.slug === m.slug)!; return `${a(`/work/${c.slug}`, c.title)}: ${esc(c.name)}, ${esc(c.company)}, ${esc(c.period)}. ${figure(m)}. ${esc(m.text)}`; })),
++  ul([...FIGURES].reverse().map((m) => { const c = CASES.find((x) => x.slug === m.slug)!; return `${a(`/work/${c.slug}`, c.title)}: ${esc(c.name)}, ${esc(c.company)}, ${esc(c.period)}. ${figure(m)}. ${esc(m.text)}`; })),
+   h2("On my own"), ul(CASES.filter((c) => c.independent).map((c) => `${a(`/work/${c.slug}`, c.title)}: ${esc(c.name)}`)),
+ ].join("");
+ 
+diff --git a/plugins/prerender.ts b/plugins/prerender.ts
+index 0fd453c..73c4abb 100644
+--- a/plugins/prerender.ts
++++ b/plugins/prerender.ts
+@@ -143,9 +143,9 @@ export function buildSitemap(): string {
+ 
+ const LLMS_HEADER = `# Ambar Utkarsh
+ 
+-> Personal site of Ambar Utkarsh, a product leader and growth architect with 12+ years building digital products at scale across Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland with his family, working remotely for Star Health in India.
++> Personal site of Ambar Utkarsh, a product leader in Dublin, Ireland, with 12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment.
+ 
+-Ambar currently drives retention and growth at Star Health for a €1.6B renewal portfolio. Past chapters include AIA (Kuala Lumpur), HT Media (Shine.com), Hungama and Snapdeal. He is based in Dublin, Ireland, and is open to product leadership roles in Ireland and the EU. No visa sponsorship required. He writes The Product Lens, a weekly letter on product management in a regulated industry, runs a free AI-for-product-managers learning hub, and built Product Studio, an AI product consulting tool grounded in his documented decision rules.
++Ambar owns the €1.6B renewals and retention business and the group medical business at Star Health, working remotely from Dublin. Before that: AIA Malaysia, Shine.com (HT Media), Hungama and Snapdeal. Open to Head of Product, Product Director and Product Lead roles in Ireland and the EU, with full permission to work in Ireland and no sponsorship needed. Writes The Product Lens, a weekly letter on product management in a regulated industry, runs a free AI-for-product-managers learning hub, and built Product Studio, an AI product consulting tool grounded in documented decision rules.
+ 
+ Full text of the newsletter, the teardowns and the case studies: ${SITE}/llms-full.txt
+ `;
+diff --git a/public/llms.txt b/public/llms.txt
+index 6503369..8eb3235 100644
+--- a/public/llms.txt
++++ b/public/llms.txt
+@@ -1,19 +1,19 @@
+ # Ambar Utkarsh
+ 
+-> Personal site of Ambar Utkarsh, a product leader and growth architect with 12+ years building digital products at scale across Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland with his family, working remotely for Star Health in India.
++> Personal site of Ambar Utkarsh, a product leader in Dublin, Ireland, with 12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment.
+ 
+-Ambar currently drives retention and growth at Star Health for a €1.6B renewal portfolio. Past chapters include AIA (Kuala Lumpur), HT Media (Shine.com), Hungama and Snapdeal. He is based in Dublin, Ireland, and is open to product leadership roles in Ireland and the EU. No visa sponsorship required. He writes The Product Lens, a weekly letter on product management in a regulated industry, runs a free AI-for-product-managers learning hub, and built Product Studio, an AI product consulting tool grounded in his documented decision rules.
++Ambar owns the €1.6B renewals and retention business and the group medical business at Star Health, working remotely from Dublin. Before that: AIA Malaysia, Shine.com (HT Media), Hungama and Snapdeal. Open to Head of Product, Product Director and Product Lead roles in Ireland and the EU, with full permission to work in Ireland and no sponsorship needed. Writes The Product Lens, a weekly letter on product management in a regulated industry, runs a free AI-for-product-managers learning hub, and built Product Studio, an AI product consulting tool grounded in documented decision rules.
+ 
+ Full text of every page: https://ambarutkarsh.com/llms-full.txt
+ 
+ ## Pages
+ 
+-- [Ambar Utkarsh | Product Leader & Growth Architect](https://ambarutkarsh.com/): Product leader with 12+ years in Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland — open to product leadership roles.
++- [Ambar Utkarsh | Product Leader in Dublin, Ireland](https://ambarutkarsh.com/): 12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin.
+ - [Work | Ambar Utkarsh](https://ambarutkarsh.com/work): 12+ years of product leadership across health insurance, fintech, media and eCommerce: the career role by role, selected professional work, a case spotlight, personal projects and credentials.
+ - [Insights | Ambar Utkarsh](https://ambarutkarsh.com/insights): The Product Lens: a weekly letter by Ambar Utkarsh on product management in regulated industries, plus teardowns of Revolut, Monzo, Netflix, Spotify and Airbnb.
+ - [AI Lab — Agents, Experiments & Prototypes | Ambar Utkarsh](https://ambarutkarsh.com/ai-lab): AI agents, daily PM decision games, product intelligence tools and working prototypes you can try — built and maintained by Ambar Utkarsh.
+ - [About Ambar Utkarsh — Product Leader based in Dublin](https://ambarutkarsh.com/about): 12+ years across four industries and three countries. Based in Dublin, Ireland — career timeline, life beyond work and certifications.
+-- [Contact Ambar Utkarsh — Product Leader & Growth Architect](https://ambarutkarsh.com/contact): Get in touch with Ambar Utkarsh about product leadership roles, consulting, speaking, mentoring or AI strategy.
++- [Contact Ambar Utkarsh | Product Leader in Dublin](https://ambarutkarsh.com/contact): Get in touch with Ambar Utkarsh about product leadership roles, consulting, speaking, mentoring or AI strategy.
+ 
+ ## Newsletter — The Product Lens
+ 
+diff --git a/src/components/ImpactBand.tsx b/src/components/ImpactBand.tsx
+index 0a22e78..d7cfa96 100644
+--- a/src/components/ImpactBand.tsx
++++ b/src/components/ImpactBand.tsx
+@@ -16,7 +16,7 @@ const HEADLINES = [
+ // Static figures only (no count-up).
+ const TILES = [
+   { key: "ret", label: "Renewal retention", from: "85%", to: "89%", caption: "+4 pts in six months" },
+-  { key: "dig", label: "Digital renewals", from: "63%", to: "68%", caption: "+5 pts moved online" },
++  { key: "dig", label: "Digital contribution", from: "74.01%", to: "80.75%", caption: "Online renewals, in a year" },
+   { key: "sme", label: "SME quote turnaround", from: "48h", to: "30s", caption: "89% intermediary portal adoption in 2 quarters" },
+   { key: "prem", label: "Premium recovered", from: null, to: "€126M", caption: "Won back at renewal" },
+ ] as const;
+@@ -55,8 +55,8 @@ const Visual = ({ k, drawn, armed }: { k: string; drawn: boolean; armed: boolean
+         <line x1="30" y1="46" x2="180" y2="20" stroke={LILAC} strokeWidth="2.5" strokeLinecap="round" style={draw(153, drawn, armed)} />
+         <circle cx="30" cy="46" r="5" fill="hsl(var(--primary))" stroke={MINT} strokeWidth="2" />
+         <circle cx="180" cy="20" r="6" fill={MINT} />
+-        <text x="30" y="62" dy="-2" textAnchor="middle" fontSize="10" fill="hsl(var(--primary-foreground) / 0.6)">63</text>
+-        <text x="196" y="24" fontSize="10" fontWeight="700" fill={MINT}>68</text>
++        <text x="30" y="62" dy="-2" textAnchor="middle" fontSize="10" fill="hsl(var(--primary-foreground) / 0.6)">74</text>
++        <text x="196" y="24" fontSize="10" fontWeight="700" fill={MINT}>81</text>
+       </svg>
+     );
+   }
+diff --git a/src/data/businessVerticals.ts b/src/data/businessVerticals.ts
+index d369f7b..f99c6b6 100644
+--- a/src/data/businessVerticals.ts
++++ b/src/data/businessVerticals.ts
+@@ -23,7 +23,7 @@ export const VERTICALS: Vertical[] = [
+     lever: "An AI/ML reminder engine and upsell propensity model, a cohort personalisation matrix, and a single-page omnichannel journey with web-to-app parity.",
+     metrics: [
+       { v: "85% → 89%", l: "Retention" },
+-      { v: "63% → 68%", l: "Digital renewals" },
++      { v: "74.01% → 80.75%", l: "Digital contribution" },
+       { v: "59 → 63", l: "NPS" },
+     ],
+     team: "4 product managers, 12 engineers, a 15-person vendor team and a project manager.",
+@@ -80,11 +80,11 @@ export const VERTICALS: Vertical[] = [
+     role: "Product",
+     scope: "Content discovery at Hungama and catalogue growth at Snapdeal",
+     problem: "Growing engagement and revenue on consumer platforms with millions of daily users and a long-tail catalogue.",
+-    lever: "10+ zero-to-one discovery and engagement features at Hungama; the E-Agility auto-cataloguing programme across 118K SKUs at Snapdeal.",
++    lever: "10+ zero-to-one discovery and engagement features at Hungama; SD Instant quick commerce and the E-Agility auto-cataloguing service across 118K SKUs at Snapdeal.",
+     metrics: [
+       { v: "2M+", l: "Daily active users" },
+       { v: "~€220K", l: "Monthly incremental revenue" },
+-      { v: "~€810K", l: "Incremental GMV, Q4 2016" },
++      { v: "~€739K", l: "Incremental GMV, Q4 2016" },
+     ],
+     team: "Led a 12-person account team across 168 seller accounts at Snapdeal.",
+   },
+diff --git a/src/data/careerSkills.ts b/src/data/careerSkills.ts
+index 81849e6..55134ff 100644
+--- a/src/data/careerSkills.ts
++++ b/src/data/careerSkills.ts
+@@ -19,7 +19,7 @@ export const careerSkills: CareerSkillEra[] = [
+       "Voice platforms",
+     ],
+     proof: [
+-      "1.18 Lac+ listings catalogued, ~€710K incremental GMV",
++      "1.18 Lac+ listings catalogued, ~€739K incremental GMV",
+       "Cataloguing TAT 4 days → 1 day, legal verification 24h → 2h",
+       "2Mn+ DAU across 10+ concurrent projects",
+       "Launched across 5 countries, plus Alexa and Google Assistant",
+diff --git a/src/data/executiveBrief.ts b/src/data/executiveBrief.ts
+index a12ba21..70f786b 100644
+--- a/src/data/executiveBrief.ts
++++ b/src/data/executiveBrief.ts
+@@ -29,9 +29,9 @@ export const businessScale: ScaleStat[] = [
+ 
+ export const transformation: TransformRow[] = [
+   { name: "Retention", direction: "up", before: "85%", after: "89%", icon: "repeat" },
+-  { name: "Digital Renewals", direction: "up", before: "63%", after: "68%", icon: "refresh" },
++  { name: "Digital Contribution", direction: "up", before: "74.01%", after: "80.75%", icon: "refresh" },
+   { name: "Quote Turnaround", direction: "down", before: "48 Hours", after: "30 Seconds", icon: "timer" },
+-  { name: "Online Adoption", direction: "up", before: "9%", after: "13%", icon: "globe" },
++  { name: "NPS", direction: "up", before: "59", after: "63", icon: "trending" },
+ ];
+ 
+ export const premiumRecovered: TransformRow = {
+diff --git a/src/data/homeCareer.ts b/src/data/homeCareer.ts
+index dbd3d18..451913c 100644
+--- a/src/data/homeCareer.ts
++++ b/src/data/homeCareer.ts
+@@ -45,11 +45,11 @@ export const GROUPS: Record<"industries" | "expertise" | "skills", Pill[]> = {
+ };
+ 
+ 
+-// Reuse vertical metrics except the independently approved Snapdeal incremental GMV.
++// Every figure comes from the vertical it belongs to.
+ export function careerMetrics(key: string) {
+   const retail = VERTICALS[0], aia = VERTICALS[2], shine = VERTICALS[3], consumer = VERTICALS[4];
+   switch (key) {
+-    case "sd": return [{ v: "118K", l: "SKUs auto-catalogued" }, { ...consumer.metrics[2], v: "~€710K" }];
++    case "sd": return [{ v: "118K", l: "SKUs auto-catalogued" }, consumer.metrics[2]];
+     case "hg": return [consumer.metrics[0], consumer.metrics[1]];
+     case "ht": return shine.metrics;
+     case "aia": return aia.metrics;
+diff --git a/src/data/portfolioData.ts b/src/data/portfolioData.ts
+index 388c3c0..8be132a 100644
+--- a/src/data/portfolioData.ts
++++ b/src/data/portfolioData.ts
+@@ -25,7 +25,7 @@ export const workProjects: {
+     company: "starhealth",
+     companyName: "Star Health",
+     name: "Omni-Channel Renewal Journey",
+-    desc: "Transformed a legacy 3-page renewal process into a single-page omni-channel journey across 9 channels — targeting digital renewals from 63% to 75% by FY27.",
++    desc: "Transformed a legacy 3-page renewal process into a single-page omni-channel journey across 9 channels — digital contribution up from 74.01% to 80.75% in a year.",
+     tags: ["Omni-Channel", "UX Redesign", "€1.6B Portfolio"],
+     image: starOmniRenewalShot.url,
+   },
+@@ -121,8 +121,8 @@ export const workProjects: {
+     company: "snapdeal",
+     companyName: "Snapdeal",
+     name: "SD Instant + E-Agility",
+-    desc: "Flagship 4-hour delivery initiative and E-Agility cataloguing project — 1.18 Lac+ listings resulting in ~€710K incremental GMV in Q4 2016.",
+-    tags: ["Q-Commerce", "~€710K GMV", "Cataloguing"],
++    desc: "Launched SD Instant, a quick-commerce service, and built the E-Agility auto-cataloguing that created its listings within a week — 1.18 Lac+ listings resulting in ~€739K incremental GMV in Q4 2016.",
++    tags: ["Q-Commerce", "~€739K GMV", "Cataloguing"],
+     image: snapdealSdInstantShot.url,
+   },
+ ];
+@@ -271,7 +271,7 @@ export const careerTimeline = [
+       "Drove renewal retention from <strong>85% → 89%</strong> in 6 months through cross-sell/upsell/migration strategy",
+       "Led GMC digital ecosystem launch (Employee, Employer, Intermediary portals) — 0.5M covered lives, ~€58M annual business",
+       "Engineered SME Quote Engine: TAT <strong>48hrs → 30 seconds</strong>, 89% intermediary portal adoption in 2 quarters",
+-      "IVR-to-Digital overhaul: online contribution <strong>9% → 13%</strong> in 4 months",
++      "IVR-to-Digital overhaul: digital contribution <strong>74.01% → 80.75%</strong> in a year",
+       "Spearheading Customer Portal revamp targeting NPS improvement from 59 to 70",
+     ],
+   },
+@@ -322,9 +322,9 @@ export const careerTimeline = [
+     company: "Snapdeal.com — Gurgaon, India",
+     logo: snapdealLogo,
+     fallback: "SD",
+-    pills: ["~€710K Incr. GMV", "1.18L Listings", "SD Instant"],
++    pills: ["~€739K Incr. GMV", "1.18L Listings", "SD Instant"],
+     bullets: [
+-      "1.18 Lac+ listings catalogued → <strong>~€710K incremental GMV</strong> in Q4 2016",
++      "1.18 Lac+ listings catalogued → <strong>~€739K incremental GMV</strong> in Q4 2016",
+       "Reduced TAT: cataloguing 4d→1d, legal verification 24h→2h",
+       "Launched SD Instant (4-hour delivery); E-Agility project",
+     ],
+@@ -347,7 +347,7 @@ export const numberStats = [
+   { value: "85%→89%", label: "Retention Lifted", sub: "Retail renewals vertical, Star Health" },
+   { value: "48h→30s", label: "Quote Engine TAT", sub: "GMC digital ecosystem launch" },
+   { value: "0.5M+", label: "Lives on Platform", sub: "GMC Employee + Employer + Intermediary" },
+-  { value: "63%→75%", label: "Channel Shift", sub: "IVR-to-digital in 4 months" },
++  { value: "74.01%→80.75%", label: "Digital Contribution", sub: "Online renewals, in a year" },
+   { value: "977K+", label: "User Growth", sub: "MyAIA across APAC policyholders" },
+   { value: "€240K+", label: "Monthly Revenue", sub: "Delivered via Shine.com" },
+   { value: "2Mn+", label: "Daily Active Users", sub: "Across Hungama platforms" },
+diff --git a/src/data/stories.ts b/src/data/stories.ts
+index 2bcb3c9..ccc3eb7 100644
+--- a/src/data/stories.ts
++++ b/src/data/stories.ts
+@@ -434,7 +434,7 @@ export const STORIES: Story[] = [
+       kpis: ["Online renewal rate", "Conversion", "Time to renew", "CSAT", "Error rate", "Support contact rate"],
+       metrics: [
+         { label: "Retention", value: "85% → 89%", visual: "up" },
+-        { label: "Digital renewals", value: "63% → 68%", visual: "up" },
++        { label: "Digital contribution", value: "74.01% → 80.75%", visual: "up" },
+         { label: "NPS", value: "59 → 63", visual: "up" },
+       ],
+       lesson: { text: "The renewal moment is where trust is won or lost. Showing people what they have before asking them to pay did more than any reminder.", draft: false, next: ["AI recommendations", "Gamification", "Wearables integration", "Video guidance"] },
+@@ -447,8 +447,8 @@ export const STORIES: Story[] = [
+         ["Fix the renewal moment first; keep payment untouched to avoid risk; make upgrades a recommendation, not a hard sell; connect policy, claims and EMI in one portal."],
+         ["Pages load within 3 seconds, WCAG 2.1 accessibility and 99.9% uptime."],
+         ["The customer portal brought policies, renewal, EMI, claims, upgrades, add-ons and policy linking together."],
+-        ["Retention rose from 85% to 89%.", "Digital renewals rose from 63% to 68%.", "NPS rose from 59 to 63."],
+-      ], [{ v: "85% → 89%", l: "Retention" }, { v: "63% → 68%", l: "Digital renewals" }, { v: "59 → 63", l: "NPS" }]),
++        ["Retention rose from 85% to 89%.", "Digital contribution rose from 74.01% to 80.75%.", "NPS rose from 59 to 63."],
++      ], [{ v: "85% → 89%", l: "Retention" }, { v: "74.01% → 80.75%", l: "Digital contribution" }, { v: "59 → 63", l: "NPS" }]),
+       lesson: "The renewal moment is where trust is won or lost. Showing people what they have before asking them to pay did more than any reminder.",
+     },
+   },
+diff --git a/src/pages/About.tsx b/src/pages/About.tsx
+index 8ee847a..e3aa2c0 100644
+--- a/src/pages/About.tsx
++++ b/src/pages/About.tsx
+@@ -55,7 +55,7 @@ const timelineItems = [
+   { year: "2008 – 2011", title: "🎓 B.Sc. IT — Sikkim Manipal University", sub: "Built the technical foundation that still informs every product decision.", dur: "3 years" },
+   { year: "2012 – 2014", title: "📚 PGDM/MBA — Asia Pacific Institute of Management", sub: "Marketing & Finance specialisation. Bridged tech with business strategy.", dur: "2 years" },
+   { year: "Apr 2014", title: "🚀 First Job — Laksh HR, Noida", sub: "Management Trainee in Business Development. International client acquisition from day one.", dur: "8 months" },
+-  { year: "Dec 2014 – Mar 2017", title: "🛒 Snapdeal — eCommerce at Scale", sub: "India's eCommerce boom era. Learned execution at scale — 1.18 Lac+ listings, ~€710K incremental GMV.", dur: "2.5 years" },
++  { year: "Dec 2014 – Mar 2017", title: "🛒 Snapdeal — eCommerce at Scale", sub: "India's eCommerce boom era. Learned execution at scale — 1.18 Lac+ listings, ~€739K incremental GMV.", dur: "2.5 years" },
+   { year: "Apr 2017 – Aug 2018", title: "🎵 Hungama — Entertainment & 2Mn+ DAU", sub: "Managed 7 digital properties simultaneously, shipped products across 5 countries.", dur: "1.5 years" },
+   { year: "Aug 2018 – Dec 2019", title: "📰 HT Media — Shine.com AI Products", sub: "AI-enabled job matching and smart search — €240K+ monthly revenue.", dur: "1.5 years" },
+   { year: "Jan 2020", title: "✈️ Moved to Malaysia — AIA Kuala Lumpur", sub: "First international posting. Led digital transformation for 977K+ policyholders across APAC. A chapter that changed everything.", dur: "4 years" },
+@@ -107,7 +107,7 @@ const About = () => {
+           "mainEntity": {
+             "@type": "Person",
+             "name": "Ambar Utkarsh",
+-            "jobTitle": "Product Leader & Growth Architect",
++            "jobTitle": "Product Leader",
+             "address": { "@type": "PostalAddress", "addressLocality": "Dublin", "addressCountry": "IE" },
+             "workLocation": { "@type": "Place", "name": "Dublin, Ireland" }
+           }
+diff --git a/src/seo/seoRoutes.ts b/src/seo/seoRoutes.ts
+index b9e4621..129fc1c 100644
+--- a/src/seo/seoRoutes.ts
++++ b/src/seo/seoRoutes.ts
+@@ -35,16 +35,17 @@ const coreRoutes: SeoRoute[] = [
+     lastmod: "2026-12-25",
+     title: "Ambar Utkarsh | Product Leader in Dublin, Ireland",
+     description:
+-      "Product leader with 12+ years in Insurance, Fintech, Media and eCommerce. Based in Dublin, Ireland — open to product leadership roles.",
++      "12+ years building products that make customers stay. Led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment. Based in Dublin.",
+     type: "website",
+     staticBody: `
+-      <h1>Ambar Utkarsh — Product Leader &amp; Growth Architect</h1>
+-      <p>I build digital products at scale. Over 12+ years across Insurance, Fintech, Media and eCommerce I have shipped platforms used by millions, and today I own retention and growth for a €1.6B renewal portfolio at Star Health, working remotely from Dublin, Ireland. I am based in Dublin, Ireland, working remotely with Star Health and am open to product leadership roles in Ireland and the EU — no visa sponsorship required.</p>
+-      <p>Previously at AIA in Kuala Lumpur, HT Media (Shine.com), Hungama and Snapdeal. My work sits where customer experience, pricing and distribution meet — quoting engines, omnichannel renewals, recommendation systems and retention programmes.</p>
++      <h1>Ambar Utkarsh: 12+ years building products that make customers stay.</h1>
++      <p>I'm a product leader based in Dublin, Ireland. I've led products end to end in insurtech, fintech, B2B SaaS, eCommerce and entertainment.</p>
++      <p>Today I own the renewals and retention business and the group medical business at Star Health, working remotely from Dublin. Before that I built products at AIA Malaysia, Shine.com (HT Media), Hungama and Snapdeal.</p>
++      <p>I'm open to Head of Product, Product Director and Product Lead roles in Ireland and the EU. I have full permission to work in Ireland, with no sponsorship needed.</p>
+       <p>Impact at a glance: a €1.6B revenue portfolio led, 3.9M+ customers impacted, 12+ years building products and 30+ products delivered.</p>
+       <p>Selected personal products I have designed and shipped myself are featured on this page, with the full set on the <a href="/work#own">Work page</a>.</p>
+       ${list([
+-        "Five moments that decide whether a customer stays: find, start, buy, use, stay",
++        "Where companies lose customers, and what I did about it: one example each from Snapdeal, Hungama, Shine.com, AIA Malaysia and Star Health",
+         "Products I also design, build and run myself, starting with RetentionOS and Petosauras",
+         "How I lead",
+         "What a manager says",
+@@ -168,7 +169,7 @@ const coreRoutes: SeoRoute[] = [
+   },
+   {
+     path: "/contact",
+-    title: "Contact Ambar Utkarsh — Product Leader & Growth Architect",
++    title: "Contact Ambar Utkarsh | Product Leader in Dublin",
+     description:
+       "Get in touch with Ambar Utkarsh about product leadership roles, consulting, speaking, mentoring or AI strategy.",
+     type: "website",
+diff --git a/src/site/Hero.tsx b/src/site/Hero.tsx
+index 2327e59..174c187 100644
+--- a/src/site/Hero.tsx
++++ b/src/site/Hero.tsx
+@@ -103,7 +103,7 @@ export default function Hero({ lead = 0 }: { lead?: number }) {
+           <div className="v-hero-him" ref={him} style={gone ? { display: "none" } : undefined}><Him /></div>
+           <div className="v-hero-body" ref={body}>
+             <div className="rail v-hero-grid"><div className="v-hero-text">
+-              <h1><span className="v-line"><Words>12+ years building</Words></span><span className="v-line"><Words>products that make</Words></span><span className="v-line"><Words>customers</Words><Stay at={word} /></span></h1>
++              <h1><span className="v-line"><Words>12+ years building products</Words></span><span className="v-line"><Words>that make customers</Words><Stay at={word} /></span></h1>
+               <p className="v-lede" aria-hidden="true"><span>Led products end to end in <Industries on={!gone} /></span><span>based in <Dublin /></span></p>
+               <p className="sr-only">{SAID}</p>
+               <div className="v-actions"><SeeWork /></div>
+diff --git a/src/site/Minute.tsx b/src/site/Minute.tsx
+index 9c590f3..7a5e11e 100644
+--- a/src/site/Minute.tsx
++++ b/src/site/Minute.tsx
+@@ -6,7 +6,7 @@ import film from "@/assets/film/ambar-in-60-seconds.mp4.asset.json";
+ import { EMAIL, LINKEDIN_URL, mailto, RESUME_HREF } from "@/config/links";
+ import { track } from "@/lib/analytics";
+ import { PRINCIPLES, ROLES } from "@/site/data/site";
+-import { MOMENTS } from "./moments";
++import { FIGURES } from "./figures";
+ import { pauseScroll } from "./motion";
+ 
+ let open = false, opener: HTMLElement | null = null;
+@@ -62,7 +62,7 @@ function Film({ stage, setStage }: { stage: Stage; setStage: (v: Stage) => void
+ /** For someone with a stack of candidates: who, what, where, proof and contact on one screen, to read or to watch. */
+ export default function Minute() {
+   const [stage, setStage] = useState<Stage>("still");
+-  const on = useSyncExternalStore((f) => { readers.add(f); return () => { readers.delete(f); }; }, () => open), figures = MOMENTS.filter((m) => m.from).reverse();
++  const on = useSyncExternalStore((f) => { readers.add(f); return () => { readers.delete(f); }; }, () => open), figures = FIGURES.filter((m) => m.from).reverse();
+   useEffect(() => { pauseScroll(on); if (!on) setStage("still"); return () => pauseScroll(false); }, [on]);
+   return (
+     <Dialog.Root open={on} onOpenChange={set}>
+diff --git a/src/site/Moments.tsx b/src/site/Moments.tsx
+index 752291f..c5a7e7e 100644
+--- a/src/site/Moments.tsx
++++ b/src/site/Moments.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
+ import { Link } from "react-router-dom";
+ import { pictures, place, type Box, type Picture } from "./dots";
+ import { Field, paint } from "./field";
+-import { MOMENTS } from "./moments";
++import { HEADING, LEAD, MOMENTS } from "./moments";
+ import { clamp, ramp, scrollToY, useMedia, useScrub } from "./motion";
+ import { openStory } from "./story";
+ 
+@@ -34,7 +34,7 @@ export default function Moments({ lead = 0 }: { lead?: number }) {
+   return live && !plain ? <Scrolled lead={lead} onFail={() => setPlain(true)} /> : <Listed />;
+ }
+ 
+-const Head = () => <><h2>Customers slip away at five moments.</h2><p>I've worked on all five. There are 5,760 dots here. Scroll to see what they stand for.</p></>;
++const Head = () => <><h2>{HEADING}</h2><p>{LEAD}</p></>;
+ 
+ function Scrolled({ lead, onFail }: { lead: number; onFail: () => void }) {
+   const root = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bars = useRef<(HTMLElement | null)[]>([]);
+@@ -53,7 +53,7 @@ function Scrolled({ lead, onFail }: { lead: number; onFail: () => void }) {
+       if (gone || !w || now === was) return;
+       was = now;
+       const { box, word } = layout(w, h);
+-      field.current?.load(w, h, pictures(box, word, h, FONT));
++      field.current?.load(w, h, pictures(box, word, FONT));
+       at.current.drawn = -1;
+     };
+     const watch = new ResizeObserver(fit);
+@@ -88,21 +88,21 @@ function Scrolled({ lead, onFail }: { lead: number; onFail: () => void }) {
+   const go = (k: number, smooth = true) => { const r = root.current!.getBoundingClientRect(); scrollToY(r.top + window.scrollY + (lead + (k + 0.6) * UNIT) * window.innerHeight, smooth); };
+   const m = MOMENTS[step - 1], caption = m && (picture === 2 * step - 1 ? m.before : picture === 2 * step ? m.after : "");
+   return (
+-    <section ref={root} id="moments" className="v-moments" data-tone="dark" data-chapter="Five moments" tabIndex={-1} data-lead={lead} style={{ height: `${(lead + (LAST + REST) * UNIT) * 100 + 100}svh` }}>
++    <section ref={root} id="moments" className="v-moments" data-tone="dark" data-chapter="Five examples" tabIndex={-1} data-lead={lead} style={{ height: `${(lead + (LAST + REST) * UNIT) * 100 + 100}svh` }}>
+       <div className="v-moments-stage" ref={stage}>
+         <canvas ref={canvas} aria-hidden="true" />
+         <div className="rail v-moments-grid">
+           <div className="v-step v-step-open" data-on={step === 0}><Head /></div>
+           {MOMENTS.map((x, i) => (
+-            <article key={x.slug} className="v-step" data-on={step === i + 1} data-past={step > i + 1} onFocus={() => { if (step !== i + 1) go(i + 1, false); }}><MomentText m={x} /></article>
++            <article key={x.word} className="v-step" data-on={step === i + 1} data-past={step > i + 1} onFocus={() => { if (step !== i + 1) go(i + 1, false); }}><MomentText m={x} /></article>
+           ))}
+           <div className="v-step v-step-open v-step-end" data-on={step === LAST}>
+-            <h2>Five moments, one job: give people a reason to stay.</h2>
++            <h2>Five examples, one goal: give customers a reason to stay.</h2>
+             <p><Link to="/work" onFocus={() => step !== LAST && go(LAST - 0.2, false)}>All seven case studies</Link></p>
+           </div>
+         </div>
+         <p className="v-caption" aria-hidden="true" data-on={!!caption}><b key={caption}>{caption}</b>{m?.note && <span>{m.note}</span>}</p>
+-        <nav className="rail v-moments-nav" aria-label="The five moments" data-on={step > 0 && step < LAST}>
++        <nav className="rail v-moments-nav" aria-label="The five examples" data-on={step > 0 && step < LAST}>
+           <ol>{MOMENTS.map((x, i) => <li key={x.word}><button type="button" aria-current={step === i + 1 ? "step" : undefined} onClick={() => go(i + 1)}><span>{x.word}</span><i><em ref={(el) => { bars.current[i] = el; }} /></i></button></li>)}</ol>
+         </nav>
+       </div>
+@@ -117,28 +117,29 @@ function MomentText({ m }: { m: (typeof MOMENTS)[number] }) {
+       <h3>{m.title}</h3>
+       <p>{m.text}</p>
+       <p className="v-change"><b>{m.from && <><s>{m.from}</s> <small>to</small> </>}{m.to}</b><span>{m.unit}</span></p>
+-      <p className="v-depth"><button type="button" aria-haspopup="dialog" onClick={(e) => openStory(m.slug, e.currentTarget)}>30-second version</button><Link to={`/work/${m.slug}`}>Full case study</Link></p>
++      {m.also && <p className="v-also">{m.also}</p>}
++      <p className="v-depth">{m.slug ? <><button type="button" aria-haspopup="dialog" onClick={(e) => openStory(m.slug!, e.currentTarget)}>30-second version</button><Link to={`/work/${m.slug}`}>Full case study</Link></> : <Link to="/work#career">My role at {m.where}</Link>}</p>
+     </>
+   );
+ }
+ 
+-/** Without movement: the same five moments one under the other, each with its finished picture. */
++/** Without movement: the same five examples one under the other, each with its finished picture. */
+ function Listed() {
+   const first = useRef<HTMLDivElement>(null), [at, setAt] = useState<{ w: number; h: number; all: Picture[] } | null>(null);
+   useEffect(() => {
+     const el = first.current;
+     if (!el) return;
+-    const fit = () => { const w = el.clientWidth > 520 ? (el.clientWidth - 28) / 2 : el.clientWidth, h = Math.min(420, w * 0.86), box = { x: 4, y: 4, w: w - 8, h: h - 8 }; setAt({ w, h, all: pictures(box, box, h, FONT) }); };
++    const fit = () => { const w = el.clientWidth > 520 ? (el.clientWidth - 28) / 2 : el.clientWidth, h = Math.min(420, w * 0.86), box = { x: 4, y: 4, w: w - 8, h: h - 8 }; setAt({ w, h, all: pictures(box, box, FONT) }); };
+     const watch = new ResizeObserver(fit);
+     watch.observe(el);
+     return () => watch.disconnect();
+   }, []);
+   return (
+-    <section id="moments" className="v-moments v-moments-listed" data-tone="dark" data-chapter="Five moments" tabIndex={-1}>
++    <section id="moments" className="v-moments v-moments-listed" data-tone="dark" data-chapter="Five examples" tabIndex={-1}>
+       <div className="rail">
+         <Head />
+         {MOMENTS.map((m, i) => (
+-          <article key={m.slug}>
++          <article key={m.word}>
+             <div><MomentText m={m} /></div>
+             <div ref={i ? undefined : first} className="v-pairing">{at && [0, 1].map((k) => <figure key={k}><Still at={at} n={2 * i + 1 + k} /><figcaption>{k ? m.after : m.before}</figcaption></figure>)}{m.note && <small>{m.note}</small>}</div>
+           </article>
+diff --git a/src/site/data/cases.ts b/src/site/data/cases.ts
+index 520441a..4780aaa 100644
+--- a/src/site/data/cases.ts
++++ b/src/site/data/cases.ts
+@@ -46,7 +46,7 @@ export const CASES: Case[] = [
+     headline: { v: "85% to 89%", label: "overall renewal retention" },
+     results: [
+       { from: "85%", v: "89%", label: "Overall renewal retention", context: "Across all nine channels, on the vertical I own." },
+-      { from: "63%", v: "68%", label: "Digital renewal retention", context: "Customers renewing through online channels." },
++      { from: "74.01%", v: "80.75%", label: "Digital contribution", context: "Renewals made online, over a year." },
+       { from: "59", v: "63", label: "Net promoter score", context: "First quarter of the 2027 financial year." },
+       { v: "€126M", label: "Premium recovered", context: "Through automated reminder and upsell journeys, which contributed over 43% of online renewals." },
+     ],
+@@ -81,7 +81,7 @@ export const CASES: Case[] = [
+       "The reminder engine used propensity and heuristic scoring. I ran evaluation sessions with engineering, comparing the scores with live performance data, and used them to tune the models and decide what to roll out.",
+     ],
+     execution: [
+-      { list: ["A single renewal page with cover, declarations, add-ons, instalments and price together", "Matching journeys on web and app", "Claim intimation and claim tracking in the same portal", "An automated reminder and upsell engine across channels", "A move from phone menus to digital that took the digital share from 9% to 13% in four months"] },
++      { list: ["A single renewal page with cover, declarations, add-ons, instalments and price together", "Matching journeys on web and app", "Claim intimation and claim tracking in the same portal", "An automated reminder and upsell engine across channels", "A move from phone menus to digital"] },
+     ],
+     resultNote: "Company figures, shared at headline level. Several changes shipped in the same period, so these are results for the vertical, not for one screen.",
+     lesson: "Show people what they have before you ask them to pay.",
+diff --git a/src/site/data/site.ts b/src/site/data/site.ts
+index e1418fb..0a99bd2 100644
+--- a/src/site/data/site.ts
++++ b/src/site/data/site.ts
+@@ -36,7 +36,7 @@ export const ROLES = [
+   { years: "2020–2023", company: "AIA Malaysia", role: "Product Manager, via Aurous Consultancy", place: "Kuala Lumpur, then remote from Sweden", did: "Owned the digital customer pillar for 977K policyholders: the MyAIA website, app and e-commerce." },
+   { years: "2018–2019", company: "Shine.com, HT Media", role: "Product Manager", place: "Gurgaon", did: "Ran the recruiter platform. Shipped six AI and machine-learning features on a product earning about €250K a month." },
+   { years: "2017–2018", company: "Hungama", role: "Assistant Manager, Product", place: "Noida", did: "Led more than ten new discovery and engagement features on a music and video platform with over 2M daily users." },
+-  { years: "2014–2017", company: "Snapdeal", role: "Senior Executive, Product", place: "Gurgaon", did: "Led auto-cataloguing across 118K products, and a team of 12 looking after 168 key seller accounts." },
++  { years: "2014–2017", company: "Snapdeal", role: "Senior Executive, Product", place: "Gurgaon", did: "Launched SD Instant, a quick-commerce service, and built the auto-cataloguing that created 118K SKUs within a week. Led a team of 12 looking after 168 key seller accounts." },
+ ];
+ 
+ export const WRITING = [
+diff --git a/src/site/data/stories.ts b/src/site/data/stories.ts
+index 6df0f0d..0896950 100644
+--- a/src/site/data/stories.ts
++++ b/src/site/data/stories.ts
+@@ -14,7 +14,7 @@ export const STORY_GROUPS: StoryGroup[] = [
+       { slug: "digital-renewals", tab: "Digital renewals", hint: "Star Health", title: "Rebuilding renewal around a reason to stay",
+         problem: "Customers heard little from their insurer until the bill arrived. Online, there were few ways to change a policy.",
+         did: "Put everything on one page that opens with what the customer already has. Left payment alone, because it carried live revenue. Matched the message, channel and timing to each group of customers.",
+-        result: "Overall renewal retention went from 85% to 89% across nine channels, on the vertical I own.",
++        result: "Overall renewal retention went from 85% to 89% across nine channels, on the vertical I own. Digital contribution went from 74.01% to 80.75% in a year.",
+         stat: { v: "85% to 89%", label: "renewal retention" }, link: { to: "/work/digital-renewals", label: "Read the full case study" } },
+       { slug: "instant-group-quotes", tab: "Instant group quotes", hint: "Star Health", title: "A group health quote in 30 seconds instead of 48 hours",
+         problem: "A small company's quote passed through seven steps and four teams, all by spreadsheet and email.",
+diff --git a/src/site/dots.ts b/src/site/dots.ts
+index 108e902..d117de6 100644
+--- a/src/site/dots.ts
++++ b/src/site/dots.ts
+@@ -1,6 +1,6 @@
+ /**
+- * The pictures the dots make. There are 5,760 of them: 48 hours is exactly 5,760 half-minutes, and the same number
+- * is a 96 by 60 sheet, 48 hours of 120, or 15 days of 384. So each picture can be drawn to scale.
++ * The pictures the dots make. There are 5,760 of them: a 96 by 60 sheet, or 48 shelves of 120. So a share can be drawn
++ * to scale: 1% is 57.6 dots.
+  */
+ export const COUNT = 5760;
+ /** x, y in CSS px, diameter in px, tone */
+@@ -66,29 +66,31 @@ function blocks(box: Box, cols: number, rows: number, across: number, down: numb
+   return { at, s, x0, y0, w, h };
+ }
+ 
+-export function pictures(box: Box, wide: Box, screenH: number, font: string): Picture[] {
++export function pictures(box: Box, wide: Box, font: string): Picture[] {
+   const stay = word("stay.", wide, font), first = pack([...stay].sort((a, b) => a[0] - b[0]));
+-  // finding: a few match the words, many more match the meaning. An illustration, not data
+-  const d = disc(box), find = pair(
++  // search: shelves of products, 20 to a dot. Nothing listed, then everything
++  const q = blocks(box, 8, 6, 12, 10, 3), search = pair(
++    q.at.map((p) => [p.x, p.y, q.s * 0.4, DIM]),
++    q.at.map((p) => [p.x, p.y, q.s * 0.74, LIT]));
++  // acquisition: one crowd at home, then a part of it in each of five more places. An illustration, not data
++  const d = disc(box), reach = Math.min(box.w, box.h) / 2, away5 = Array.from({ length: 5 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI * 2) / 5; return [d.cx + Math.cos(a) * reach * 0.8, d.cy + Math.sin(a) * reach * 0.8]; });
++  const home = d.at.map(([x, y]): [number, number] => [d.cx + (x - d.cx) * 0.62, d.cy + (y - d.cy) * 0.62]);
++  const win = pair(
++    home.map(([x, y]) => [x, y, d.size * 0.62, PLAIN]),
++    home.map(([x, y], i) => { const k = i % 12, n = Math.floor(i / 12); if (k > 4) return [d.cx + (x - d.cx) * 0.76, d.cy + (y - d.cy) * 0.76, d.size * 0.62, PLAIN]; const a = n * 2.399963, far = reach * 0.17 * Math.sqrt((n + 0.5) / (COUNT / 12)); return [away5[k][0] + Math.cos(a) * far, away5[k][1] + Math.sin(a) * far, d.size * 0.62, LIT]; }));
++  // conversion: a few match the words, many more match the meaning. An illustration, not data
++  const match = pair(
+     d.at.map(([x, y], i) => [x, y, d.size, i < 120 ? PLAIN : DIM]),
+     d.at.map(([x, y], i) => [x, y, d.size, i < 120 ? PLAIN : i < 1150 ? LIT : DIM]));
+-  // starting: one sheet of all sales, 0.3% then 6% of it digital
+-  const g = blocks(box, 1, 1, 96, 60, 0), start = pair(
+-    g.at.map((p) => [p.x, p.y, g.s * 0.66, p.order < 17 ? LIT : DIM]),
+-    g.at.map((p) => [p.x, p.y, g.s * 0.66, p.order < 346 ? LIT : DIM]));
+-  // buying: 48 hours of 120 half-minutes, then one half-minute
+-  const q = blocks(box, 8, 6, 12, 10, 3), one = Math.floor(COUNT / 2) + 6, big = Math.max(18, Math.min(box.w, box.h) * 0.05), buy = pair(
+-    q.at.map((p) => [p.x, p.y, q.s * 0.7, PLAIN]),
+-    q.at.map((p, i) => (i === one ? [box.x + box.w / 2, box.y + box.h / 2, big, LIT] : [p.x + (rand(i) - 0.5) * 60, p.y + screenH * (0.35 + rand(i + 9) * 0.5), q.s * 0.7, OFF])));
+-  // using: 15 days, then 3
+-  const c = blocks(box, 5, 3, 24, 16, 5), use = pair(
+-    c.at.map((p) => [p.x, p.y, c.s * 0.7, PLAIN]),
+-    c.at.map((p) => [p.x, p.y, c.s * (p.block < 3 ? 0.7 : 0.42), p.block < 3 ? LIT : DIM]));
+-  // staying: 85 in 100 hold together, 15 drift off. Then 4 of those come back
++  // service: one sheet of all policyholders, 45% then 67% of them engaged
++  const g = blocks(box, 1, 1, 96, 60, 0), serve = pair(
++    g.at.map((p) => [p.x, p.y, g.s * 0.66, p.order < COUNT * 0.45 ? PLAIN : DIM]),
++    g.at.map((p) => [p.x, p.y, g.s * 0.66, p.order < COUNT * 0.45 ? PLAIN : p.order < COUNT * 0.67 ? LIT : DIM]));
++  // retention: 85 in 100 hold together, 15 drift off. Then 4 of those come back
+   const r = disc(box, 0.8), kept = COUNT * 0.85, back = COUNT * 0.89;
+   const away = (i: number): [number, number] => { const a = 0.15 + rand(i) * 2.84, far = r.r * (1.06 + rand(i + 3) * 0.2 + Math.pow(rand(i + 7), 2) * 0.3); return [r.cx + Math.cos(a) * far * 1.12, r.cy + Math.sin(a) * far * 0.98]; };
+   const keep = pair(
+     r.at.map(([x, y], i) => (i < kept ? [x, y, r.size, PLAIN] : [...away(i), r.size, DIM])),
+     r.at.map(([x, y], i) => (i < kept ? [x, y, r.size, PLAIN] : i < back ? [x, y, r.size, LIT] : [...away(i), r.size, DIM])));
+-  return [first, ...find, ...start, ...buy, ...use, ...keep, first];
++  return [first, ...search, ...win, ...match, ...serve, ...keep, first];
+ }
+diff --git a/src/site/figures.ts b/src/site/figures.ts
+new file mode 100644
+index 0000000..2df73ff
+--- /dev/null
++++ b/src/site/figures.ts
+@@ -0,0 +1,14 @@
++/** The figure each company case study is known by, oldest work first: the boxes on the Work page and "What changed" in the 60-second sheet. Every one is in the case study it links to. */
++export type Figure = { slug: string; where: string; text: string; from?: string; to: string; unit: string; note?: string };
++export const FIGURES: Figure[] = [
++  { slug: "semantic-job-search", where: "Shine.com", text: "Recruiters only saw candidates who happened to use the same words. I led search features that match on meaning.",
++    to: "6", unit: "AI and ML features, zero to one" },
++  { slug: "agent-led-digital", where: "AIA Malaysia", text: "Digital was a rounding error at an insurer that ran on agents. I gave it the job of discovery and left agents the job of advice.",
++    from: "0.3%", to: "6%", unit: "digital share of sales", note: "2020 to 2023, a period that includes the pandemic" },
++  { slug: "instant-group-quotes", where: "Star Health", text: "A small company's quote crossed four teams by email. I put the underwriters' own rules on the broker's screen.",
++    from: "48 hours", to: "30 sec", unit: "to get a group health quote", note: "For cases inside the standard rules" },
++  { slug: "group-health-platform", where: "Star Health", text: "Employers, employees and brokers all chased one policy by email. I built each of them a portal on one shared core.",
++    from: "15 days", to: "3 days", unit: "average claim settlement" },
++  { slug: "digital-renewals", where: "Star Health", text: "The customer portal gave people little before the due date. I led the move to one page that opens with what the customer already has.",
++    from: "85%", to: "89%", unit: "overall renewal retention", note: "Across nine channels. Several changes shipped together" },
++];
+diff --git a/src/site/moments.ts b/src/site/moments.ts
+index a4adf1c..84e4f9d 100644
+--- a/src/site/moments.ts
++++ b/src/site/moments.ts
+@@ -1,24 +1,28 @@
+-/** The five moments, in the order a customer meets them. Every figure is the one in the case study it links to. */
++/** One example from each company, in the order a customer goes through a product: found, won, sold to, served, kept. */
+ export type Moment = {
+-  word: string; slug: string; where: string; title: string; text: string;
+-  from?: string; to: string; unit: string;
++  word: string; where: string; title: string; text: string;
++  /** the case study. Without one, the link goes to the role on the Work page */
++  slug?: string;
++  from?: string; to: string; unit: string; also?: string;
+   /** what the dots show, before and after */
+   before: string; after: string; note?: string;
+ };
++export const HEADING = "Where companies lose customers, and what I did about it.";
++export const LEAD = "Five companies, one example from each.";
+ export const MOMENTS: Moment[] = [
+-  { word: "Find", slug: "semantic-job-search", where: "Shine.com", title: "They can't find what they came for.",
+-    text: "Recruiters only saw candidates who happened to use the same words. I led search features that match on meaning.",
+-    to: "6", unit: "AI and ML features, zero to one", before: "Matching the words", after: "Matching the meaning", note: "An illustration of the idea, not search data" },
+-  { word: "Start", slug: "agent-led-digital", where: "AIA Malaysia", title: "They'd start online, if online helped.",
+-    text: "Digital was a rounding error at an insurer that ran on agents. I gave it the job of discovery and left agents the job of advice.",
+-    from: "0.3%", to: "6%", unit: "digital share of sales", before: "The whole sheet is sales. 0.3% of it was digital", after: "6% of the same sheet", note: "2020 to 2023, a period that includes the pandemic" },
+-  { word: "Buy", slug: "instant-group-quotes", where: "Star Health", title: "They're kept waiting for a price.",
+-    text: "A small company's quote crossed four teams by email. I put the underwriters' own rules on the broker's screen.",
+-    from: "48 hours", to: "30 sec", unit: "to get a group health quote", before: "48 hours. Each dot is 30 seconds", after: "Under 30 seconds", note: "For cases inside the standard rules" },
+-  { word: "Use", slug: "group-health-platform", where: "Star Health", title: "They need it now, and it's slow.",
+-    text: "Employers, employees and brokers all chased one policy by email. I built each of them a portal on one shared core.",
+-    from: "15 days", to: "3 days", unit: "average claim settlement", before: "15 days, one block for each", after: "3 days" },
+-  { word: "Stay", slug: "digital-renewals", where: "Star Health", title: "The bill arrives before the reason to stay.",
+-    text: "The customer portal gave people little before the due date. I led the move to one page that opens with what the customer already has.",
+-    from: "85%", to: "89%", unit: "overall renewal retention", before: "15% slipping away at renewal", after: "4 points of them stayed", note: "Across nine channels. Several changes shipped together" },
++  { word: "Search", where: "Snapdeal", title: "I made products easier to find.",
++    text: "Users wanted products now, so we launched SD Instant, a quick-commerce service. At a fast-paced startup, product listing became the blocker, so I built an auto-cataloguing service that created 118K SKUs within a week.",
++    to: "~€739K", unit: "in extra sales in one quarter", before: "118K products, waiting to be listed", after: "All listed within a week", note: "Each dot is about 20 products" },
++  { word: "Acquisition", where: "Hungama", title: "I took a music app to new countries.",
++    text: "I launched the Hungama Music app and mobile site in markets including the UAE, Bangladesh, Thailand, Fiji and Nepal, and led more than 10 new features.",
++    to: "2M+", unit: "people using the platform every day", before: "One home market", after: "Five more countries", note: "An illustration of the idea, not user data" },
++  { word: "Conversion", slug: "semantic-job-search", where: "Shine.com, HT Media", title: "I helped recruiters turn a search into a shortlist.",
++    text: "Keyword search missed good candidates. I launched six new features, including AI matching that looks at experience, not just keywords.",
++    to: "6", unit: "new features, on a platform earning about €250K a month", before: "Matching the words", after: "Matching the meaning", note: "An illustration of the idea, not search data" },
++  { word: "Service", slug: "agent-led-digital", where: "AIA Malaysia", title: "I made it easier for customers to help themselves.",
++    text: "Policyholders relied on agents for almost everything. I led the move to one app and one portal, with a chatbot to get people started.",
++    from: "45%", to: "67%", unit: "policyholder engagement, in 12 months", before: "The whole sheet is policyholders. 45% were engaged", after: "67% of the same sheet", note: "977K policyholders. Each dot is about 170 people" },
++  { word: "Retention", slug: "digital-renewals", where: "Star Health", title: "I gave customers better reasons to renew.",
++    text: "People heard little until payment was due. I led a new page that shows what their policy gives them before it asks them to pay.",
++    from: "85%", to: "89%", unit: "overall renewal retention", also: "Digital contribution 74.01% to 80.75%. NPS 59 to 63.", before: "15% slipping away at renewal", after: "4 points of them stayed", note: "Nine channels, several changes shipped together" },
+ ];
+diff --git a/src/site/opening/screen.ts b/src/site/opening/screen.ts
+index c10d3c8..6be073a 100644
+--- a/src/site/opening/screen.ts
++++ b/src/site/opening/screen.ts
+@@ -2,7 +2,7 @@
+  * The opening: what covers the screen between the first byte and the page. plugins/opening.ts puts this file, made small,
+  * into the page itself, so it starts before the app, its styles or its font have arrived. It must not import anything.
+  *
+- *   stay    home page: the five moments, one word after another, with a customer for a full stop. The last word is the last
++ *   stay    home page: what the five examples are about, one word after another, with a customer for a full stop. The last word is the last
+  *           word of the headline, and goes there.
+  *   line    every other page: the monogram, drawn as the one line it is. It goes to its place in the menu bar.
+  *   quiet   the same visit again, or less motion asked for: the page's own colour, then the page. A still monogram if it takes long.
+@@ -16,22 +16,24 @@ type Keys = Keyframe[];
+ const OUT = "cubic-bezier(.16,1,.3,1)", INOUT = "cubic-bezier(.65,0,.35,1)", UP = "cubic-bezier(.2,.7,.4,1)", DOWN = "cubic-bezier(.6,0,.8,.3)", LIFT = "cubic-bezier(.7,0,.3,1)";
+ /** the letters of the five words, cut from the headline's font at the headline's weight: how wide, and the outline, in thousandths */
+ const LETTERS: Record<string, [number, string]> = {
+-  f: [381, "M84 0V-599Q84 -667 119 -700Q155 -732 232 -732H352V-610H280Q265 -610 260 -605Q255 -599 255 -583V0ZM17 -405V-527H346V-405Z"],
+   i: [301, "M65 0V-527H236V0ZM151 -580Q101 -580 72 -609Q43 -638 43 -688Q43 -737 72 -766Q101 -795 151 -795Q201 -795 229 -766Q258 -737 258 -688Q258 -638 229 -609Q201 -580 151 -580Z"],
+   n: [632, "M65 0V-527H231V-405L227 -427Q252 -482 296 -511Q339 -541 400 -541Q464 -541 503 -511Q541 -482 559 -432Q577 -381 577 -317V0H406V-306Q406 -359 390 -387Q375 -414 336 -414Q286 -414 261 -369Q236 -324 236 -228V0Z"],
+-  d: [643, "M244 13Q177 13 128 -20Q79 -53 53 -115Q27 -177 27 -265Q27 -353 53 -414Q80 -476 129 -508Q178 -541 247 -541Q308 -541 351 -513Q395 -486 424 -425L407 -425V-732H578V0H416V-104L417 -97Q389 -40 345 -13Q301 13 244 13ZM309 -114Q340 -114 365 -131Q389 -147 403 -181Q416 -214 416 -263Q416 -337 386 -376Q356 -414 311 -414Q263 -414 235 -373Q207 -332 207 -261Q207 -192 234 -153Q261 -114 309 -114Z"],
+   s: [557, "M282 13Q221 13 166 -3Q111 -20 72 -56Q34 -92 25 -151L176 -181Q180 -143 204 -124Q227 -104 274 -104Q320 -104 340 -120Q360 -136 360 -156Q360 -174 343 -190Q327 -205 282 -211L240 -217Q211 -221 178 -229Q144 -236 114 -251Q84 -266 64 -294Q45 -322 45 -367Q45 -420 74 -459Q102 -498 154 -519Q205 -541 275 -541Q335 -541 387 -523Q438 -506 473 -472Q509 -438 519 -388L369 -357Q366 -373 358 -389Q349 -405 331 -415Q314 -426 282 -426Q248 -426 230 -413Q212 -400 212 -380Q212 -363 225 -352Q238 -342 259 -336Q281 -330 306 -326L356 -318Q399 -312 438 -295Q477 -279 502 -246Q527 -214 527 -162Q527 -104 494 -65Q462 -26 407 -6Q351 13 282 13Z"],
+   t: [396, "M230 0Q160 0 125 -32Q90 -63 90 -126V-405H19V-527H90V-628L262 -670V-527H356V-405H262V-149Q262 -133 266 -128Q271 -122 286 -122H367V0Z"],
+   a: [614, "M220 13Q170 13 126 -4Q82 -20 55 -56Q27 -91 27 -147Q27 -207 62 -247Q97 -286 161 -306Q225 -325 312 -325H381L372 -310V-341Q372 -389 356 -411Q339 -433 302 -433Q265 -433 246 -413Q227 -394 221 -356L51 -384Q60 -428 90 -464Q120 -499 175 -520Q229 -541 311 -541Q383 -541 435 -520Q486 -498 514 -447Q542 -395 542 -304V-149Q542 -133 546 -127Q551 -122 566 -122H587V0H511Q445 0 412 -32Q380 -64 380 -126V-146L411 -132Q405 -111 393 -86Q382 -61 361 -39Q340 -16 305 -2Q271 13 220 13ZM271 -99Q303 -99 326 -113Q349 -127 361 -154Q374 -181 374 -219V-233H321Q274 -233 248 -221Q222 -208 212 -191Q202 -173 202 -157Q202 -146 207 -133Q213 -119 228 -109Q242 -99 271 -99Z"],
+   r: [481, "M65 0V-527H231V-406L224 -422Q249 -483 294 -512Q339 -541 395 -541Q410 -541 427 -538Q443 -536 460 -530L449 -387Q415 -396 385 -396Q358 -396 331 -387Q304 -378 283 -357Q261 -335 249 -298Q236 -261 236 -205V0Z"],
+-  b: [644, "M396 13Q335 13 292 -14Q248 -42 219 -103L227 -103V0H65V-732H236V-423L226 -431Q255 -489 299 -515Q343 -541 400 -541Q467 -541 516 -508Q564 -475 590 -413Q616 -351 616 -262Q616 -175 590 -113Q564 -51 515 -19Q465 13 396 13ZM333 -114Q381 -114 409 -155Q436 -195 436 -266Q436 -336 409 -375Q382 -414 334 -414Q303 -414 279 -397Q255 -381 241 -347Q227 -314 227 -264Q227 -190 257 -152Q288 -114 333 -114Z"],
+   u: [632, "M231 13Q168 13 129 -16Q90 -45 73 -96Q55 -146 55 -210V-527H226V-232Q226 -168 247 -141Q268 -113 307 -113Q327 -113 347 -124Q368 -134 382 -162Q396 -190 396 -241V-527H567V0H401V-124L405 -102Q380 -46 336 -16Q293 13 231 13Z"],
+   y: [634, "M113 190V68H205Q216 68 222 64Q227 61 231 50L254 -10L245 49L9 -527H200L324 -126L311 -126L433 -527H625L382 92Q360 150 321 170Q283 190 230 190Z"],
+   e: [606, "M315 13Q237 13 173 -21Q108 -55 69 -117Q31 -179 31 -265Q31 -349 68 -411Q106 -473 170 -507Q235 -541 315 -541Q360 -541 405 -527Q451 -514 490 -480Q528 -447 552 -386Q575 -325 575 -231H141V-320H422L410 -296Q406 -342 392 -371Q378 -399 357 -412Q336 -425 310 -425Q275 -425 252 -404Q230 -383 219 -346Q208 -310 208 -264Q208 -194 233 -152Q258 -110 314 -110Q348 -110 374 -128Q399 -146 413 -184L566 -148Q547 -90 507 -55Q468 -19 417 -3Q366 13 315 13Z"],
++  c: [595, "M314 13Q227 13 164 -20Q101 -54 67 -116Q32 -179 32 -264Q32 -350 66 -412Q101 -474 164 -507Q227 -541 313 -541Q374 -541 428 -519Q482 -497 520 -454Q558 -410 570 -344L410 -312Q401 -366 376 -392Q350 -418 312 -418Q258 -418 234 -374Q210 -330 210 -262Q210 -194 234 -152Q258 -110 313 -110Q349 -110 375 -132Q401 -154 413 -202L567 -177Q558 -126 533 -89Q508 -53 472 -31Q437 -8 396 3Q355 13 314 13Z"],
++  h: [618, "M65 0V-732H236V-404L227 -426Q253 -481 296 -511Q339 -541 401 -541Q464 -541 503 -511Q542 -482 560 -432Q577 -381 577 -317V0H407V-296Q407 -360 393 -387Q379 -414 338 -414Q285 -414 261 -373Q236 -331 236 -249V0Z"],
++  q: [644, "M408 190V-104L418 -97Q389 -40 346 -13Q302 13 244 13Q177 13 128 -20Q80 -53 54 -115Q28 -177 28 -265Q28 -353 54 -414Q80 -476 129 -508Q178 -541 247 -541Q308 -541 352 -513Q396 -486 425 -425L417 -425V-527H579V190ZM310 -114Q341 -114 365 -131Q389 -147 403 -181Q417 -214 417 -263Q417 -337 387 -376Q356 -414 311 -414Q263 -414 236 -373Q208 -332 208 -261Q208 -192 235 -153Q262 -114 310 -114Z"],
++  o: [617, "M308 13Q226 13 164 -22Q101 -57 66 -120Q31 -182 31 -264Q31 -346 66 -408Q101 -470 164 -505Q226 -541 308 -541Q390 -541 453 -505Q515 -470 550 -408Q585 -346 585 -264Q585 -182 550 -119Q515 -57 452 -22Q390 13 308 13ZM308 -110Q355 -110 381 -151Q408 -192 408 -264Q408 -335 381 -376Q355 -418 308 -418Q262 -418 235 -376Q209 -335 209 -264Q209 -192 235 -151Q262 -110 308 -110Z"],
++  v: [625, "M212 0 12 -527H203L319 -127H306L421 -527H613L413 0Z"],
+ };
+ /** where the headline's spacing puts each letter, and after them the full stop */
+ const WORDS: [string, number[]][] = [
+-  ["find", [0, 328, 577, 1170, 1768]], ["start", [0, 511, 861, 1430, 1875, 2223]], ["buy", [0, 605, 1179, 1695]], ["use", [0, 585, 1099, 1652]], ["stay", [0, 511, 861, 1392, 1908]],
++  ["search", [0, 514, 1075, 1644, 2054, 2599, 3195]], ["acquisition", [0, 569, 1121, 1719, 2299, 2553, 3064, 3322, 3673, 3925, 4492, 5088]], ["conversion", [0, 549, 1117, 1680, 2236, 2796, 3214, 3725, 3977, 4544, 5140]], ["service", [0, 514, 1074, 1510, 2077, 2330, 2879, 3433]], ["stay", [0, 511, 861, 1392, 1908]],
+ ];
+ const MARK = "M0 99.8L51.09 0L90.07 76.14A17.55 17.55 0 0 0 123.25 68.14L123.25 27.2L84.66 53.72L78.09 40.87L137.56 0L137.56 68.14A31.86 31.86 0 0 1 77.33 82.66L51.09 31.4L28.97 74.61L57.31 55.14L63.88 67.99L17.59 99.8Z";
+ const PEN = "M62.2 60.6L12.6 94.2L51.09 15.7L83.7 79.4A24.7 24.7 0 0 0 130.4 68.14L130.4 13.6L76 51";
+@@ -82,21 +84,22 @@ function open() {
+     leaving = true; box.style.pointerEvents = "none";
+   }).catch(lift);
+ 
+-  /* ---- the five moments ---- */
++  /* ---- the five words ---- */
+   function stay() {
+-    const S = Math.min(W * 0.325, H * 0.47), base = H * 0.5 + S * 0.3, D = 0.222 * S, y = base - 0.098 * S, curve = Math.round(H * 0.12), FIRST = 270, STEP = 225, LAST = FIRST + 4 * STEP;
++    const S = Math.min(W * 0.325, H * 0.47), base = H * 0.5 + S * 0.3, D = 0.222 * S, y = base - 0.098 * S, curve = Math.round(H * 0.12), FIRST = 270, STEP = 310, LAST = FIRST + 4 * STEP;
+     const eye = "<em></em><em></em>", ball = `<div class="v-enter-ball" style="--d:${D}px"><i><b>${eye}</b></i></div>`;
+     const words = WORDS.map(([w, at]) => {
+-      const end = at[at.length - 1], x = (W - ((end + 314) * S) / 1000) / 2;
+-      const letters = [...w].map((c, i) => `<svg viewBox="0 -800 ${LETTERS[c][0]} 1000" style="left:${((at[i] + 100) * S) / 1000}px;width:${(LETTERS[c][0] * S) / 1000}px;height:${S}px"><path d="${LETTERS[c][1]}"/></svg>`).join("");
+-      return { x, dot: x + ((end + 157) * S) / 1000, html: `<div class="v-enter-word" style="left:${x - 0.1 * S}px;top:${base - 0.95 * S}px;width:${((end + 200) * S) / 1000}px;height:${1.16 * S}px;--s:${0.15 * S}px">${letters}</div>` };
++      // a long word is smaller, so that it fits. The full stop is the same customer all the way, so it keeps its size
++      const end = at[at.length - 1], s = Math.min(S, ((W * 0.88 - 0.314 * S) * 1000) / end), x = (W - (end * s) / 1000 - 0.314 * S) / 2;
++      const letters = [...w].map((c, i) => `<svg viewBox="0 -800 ${LETTERS[c][0]} 1000" style="left:${((at[i] + 100) * s) / 1000}px;width:${(LETTERS[c][0] * s) / 1000}px;height:${s}px"><path d="${LETTERS[c][1]}"/></svg>`).join("");
++      return { x, dot: x + (end * s) / 1000 + 0.157 * S, html: `<div class="v-enter-word" style="left:${x - 0.1 * s}px;top:${base - 0.95 * s}px;width:${((end + 200) * s) / 1000}px;height:${1.16 * s}px;--s:${0.15 * s}px">${letters}</div>` };
+     });
+     box.innerHTML = `<div class="v-enter-under"></div><div class="v-enter-panel" style="height:${H + curve}px;border-radius:0 0 50% 50%/0 0 ${curve}px ${curve}px"><div class="v-enter-still"><div class="v-enter-over">${words.map((w) => w.html).join("")}${ball}</div></div></div>`;
+     all(".v-enter-word").forEach((w, i) => {
+-      const start = i ? FIRST + (i - 1) * STEP + 70 : 0;
+-      all("svg", w).forEach((c, j) => {
++      const start = i ? FIRST + (i - 1) * STEP + 90 : 0;
++      all("svg", w).forEach((c, j, { length }) => {
+         // up and away again in one piece: a second animation on the same letter would have to wait for the app to be done loading
+-        const from = start + j * 16, gone = FIRST + i * STEP + j * 8, whole = i < 4 ? gone + 150 - from : 380, down = "translateY(115%)", spring = "cubic-bezier(.2,1.25,.4,1)";
++        const from = start + j * Math.min(16, 70 / length), gone = FIRST + i * STEP + 60 + j * Math.min(8, 35 / length), whole = i < 4 ? gone + 150 - from : 380, down = "translateY(115%)", spring = "cubic-bezier(.2,1.25,.4,1)";
+         move(c, i < 4 ? [{ transform: down, easing: spring }, { transform: "none", offset: Math.min(380, gone - from) / whole }, { transform: "none", offset: (gone - from) / whole, easing: "ease-in" }, { transform: down }] : [{ transform: down, easing: spring }, { transform: "none" }], whole, { delay: from, easing: "linear" });
+       });
+     });
+diff --git a/src/site/products.ts b/src/site/products.ts
+index cb91dfb..7dc0f69 100644
+--- a/src/site/products.ts
++++ b/src/site/products.ts
+@@ -1,6 +1,6 @@
+ import { asset, PETOSAURAS_URL, RETENTIONOS_URL } from "@/site/parts/links";
+ import { caseBySlug } from "@/site/data/cases";
+-import { MOMENTS } from "./moments";
++import { FIGURES } from "./figures";
+ import { lookup } from "./story";
+ 
+ /** One thing I have made, as a box on a shelf: what is on the front, what the label says, what is written on the back. */
+@@ -27,9 +27,9 @@ const inside = (...d: string[]) => [{ t: "In the box", d: d.join("\n") }];
+ const play = (name: string) => `/site/play/${name}.webp`;
+ 
+ const COLOURS: Record<string, string[]> = { "digital-renewals": BLUE, "group-health-platform": INK, "instant-group-quotes": PALE, "agent-led-digital": WHITE, "semantic-job-search": MID };
+-const companies: Product[] = [...MOMENTS].reverse().map((m) => {
++const companies: Product[] = [...FIGURES].reverse().map((m) => {
+   const c = caseBySlug(m.slug)!, [face, ink] = COLOURS[m.slug];
+-  return { slug: m.slug, name: c.name, title: c.title, from: `${c.company}, ${c.period}`, face, ink, label: m.from ? `${m.from} to ${m.to}` : `${m.to} AI features`, big: { from: m.from, to: m.to, unit: m.unit }, say: m.text, note: m.note?.startsWith("An illustration") ? undefined : m.note, back: told(m.slug), to: `/work/${m.slug}`, act: "Read the case study" };
++  return { slug: m.slug, name: c.name, title: c.title, from: `${c.company}, ${c.period}`, face, ink, label: m.from ? `${m.from} to ${m.to}` : `${m.to} AI features`, big: { from: m.from, to: m.to, unit: m.unit }, say: m.text, note: m.note, back: told(m.slug), to: `/work/${m.slug}`, act: "Read the case study" };
+ });
+ 
+ const own: Product[] = [
+diff --git a/src/site/styles/site.css b/src/site/styles/site.css
+index c27d552..2a97b73 100644
+--- a/src/site/styles/site.css
++++ b/src/site/styles/site.css
+@@ -173,7 +173,7 @@ html.au-site body { background: var(--bg); }
+ .v-shelf[data-flat="true"] > ul > li > button svg { position: absolute; right: 14px; top: 14px; }
+ .v-shelf[data-flat="true"] .v-fold button { flex-wrap: wrap; gap: 0 8px; padding-block: 8px; }
+ 
+-/* ==== five moments ==== */
++/* ==== one example from each company ==== */
+ .v-moments { position: relative; z-index: 0; isolation: isolate; background: var(--dark-1); color: var(--white-1); }
+ .v-moments-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+ .v-moments canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@@ -193,6 +193,7 @@ html.au-site body { background: var(--bg); }
+ .v-change small { font-size: .42em; font-weight: 600; letter-spacing: -.01em; color: var(--white-1); opacity: .62; }
+ .v-change s { text-decoration: none; color: var(--white-1); opacity: .62; }
+ .v-change > span { display: block; margin-top: 8px; font-size: 17px; }
++.au.v .v-moments .v-also { margin: calc(-1 * clamp(10px, 2.2svh, 22px)) 0 clamp(14px, 2.6svh, 24px); font-size: 17px; text-wrap: balance; color: var(--white-1); }
+ .v-caption { position: absolute; z-index: 1; right: max(var(--g), calc(50% - 660px)); width: calc(min(100% - 2 * var(--g), 1320px) * .57); bottom: calc(12svh + 4px); text-align: center; font-size: 15px; opacity: 0; transition: opacity .3s; }
+ .v-caption[data-on="true"] { opacity: 1; }
+ .v-caption b { display: block; font-size: 18px; font-weight: 650; animation: v-in .5s var(--out); }
+@@ -598,6 +599,12 @@ html.au-site body { background: var(--bg); }
+ @media (max-width: 899px) and (max-height: 699px) { .v-step:not(.v-step-open) { bottom: 96px; } .v-caption { top: calc(25svh + 66px); font-size: 13px; line-height: 1.35; } .v-caption b { font-size: 15px; } .au.v .v-step h3 { margin-block: 2px 4px; font-size: 25px; } .v-change { margin-block: 6px 8px; } .v-change b { font-size: 32px; } .v-change > span { margin-top: 0; font-size: 16px; } }
+ /* phones with the browser bars showing: the picture, the number and its context stay, the sentence is one tap away */
+ @media (max-width: 899px) and (max-height: 779px) { .v-step > p:not([class]) { display: none; } }
++@media (max-width: 899px) { .au.v .v-moments .v-also { margin: -10px 0 8px; font-size: 15px; } }
++@media (max-width: 899px) and (min-height: 1001px) { .v-step.v-step:not(.v-step-open) { bottom: 84px; } }
++@media (max-width: 599px) { .v-step > p:not([class]) { font-size: 16px; line-height: 1.42; } }
++/* five long words do not fit next to the chat button, so only the one you are at is written out */
++@media (max-width: 599px) { .v-moments-nav { width: 100%; } .v-moments-nav ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } .v-moments-nav span { display: block; width: max-content; opacity: 0; } .v-moments-nav [aria-current] span { opacity: 1; } .v-moments-nav li:nth-child(n + 4) span { position: relative; left: 100%; translate: -100% 0; } }
++@media (max-width: 340px) and (max-height: 699px) { .au.v .v-step.v-step h3 { font-size: 20px; } .au.v .v-moments .v-also, .v-caption { display: none; } }
+ @media (max-width: 380px) { .v-pill { gap: 8px; padding-left: 8px; } .v-pill p { font-size: 15px; letter-spacing: -.01em; } .v-pill-mark { width: 44px; } .v-pill-mark img { width: 35px; } .v-step .v-depth { gap: 8px 14px; } .v-step .v-depth > button { padding: 0 15px; } .v-actions .v-button { padding: 0 20px; } }
+ @media (max-width: 1023px) {
+   .v-minute { display: block; overflow-y: auto; }
+@@ -661,8 +668,8 @@ html.au-site body { background: var(--bg); }
+   .v-hero .v-hero-him.v-hero-him { position: absolute; left: auto; right: calc(var(--edge) + 52 * var(--u)); bottom: calc(-46 * var(--u)); width: calc(620 * var(--u)); height: calc(620 * var(--u)); }
+   .v-hero .v-hero-body { position: absolute; inset: 0; display: block; min-height: 0; }
+   .v-hero .v-hero-text { position: absolute; left: var(--edge); bottom: calc(60 * var(--u)); display: block; width: auto; text-align: left; }
+-  .v-hero .v-hero-text h1 { font-size: calc(70 * var(--u)); }
+-  .v-hero .v-hero-text .v-lede { margin-block: calc(24 * var(--u)); font-size: max(15px, 25 * var(--u)); }
++  .v-hero .v-hero-text h1 { font-size: calc(54 * var(--u)); line-height: 1.06; }
++  .v-hero .v-hero-text .v-lede { margin-block: calc(22 * var(--u)) calc(24 * var(--u)); font-size: max(15px, 27 * var(--u)); }
+   .v-lede > span:has([data-still]) { max-width: calc(610 * var(--u)); }
+ }
+ /* a phone held sideways */
+@@ -670,7 +677,7 @@ html.au-site body { background: var(--bg); }
+   .v-hero { --top: 44px; }
+   .v-hero .v-button { min-height: 44px; }
+   .v-hero .v-hero-text { bottom: 12px; }
+-  .v-hero .v-hero-text h1 { font-size: calc(62 * var(--u)); }
++  .v-hero .v-hero-text h1 { font-size: calc(52 * var(--u)); }
+   .v-hero .v-hero-text .v-lede { margin-block: 5px 9px; }
+   .v-dublin { height: 1.8em; vertical-align: -.17em; }
+ }
+@@ -685,8 +692,8 @@ html.au-site body { background: var(--bg); }
+   .v-hero .v-hero-him > div { position: absolute; left: calc(50% - 160 * var(--u)); top: calc(40 * var(--u)); bottom: auto; width: calc(320 * var(--u)); height: calc(320 * var(--u)); }
+   .v-hero .v-hero-body { position: relative; display: block; min-height: 0; padding-bottom: 28px; }
+   .v-hero .v-hero-text { position: relative; display: block; width: min(100vw - 2 * var(--g), 350 * var(--u)); margin: calc(10 * var(--u)) auto 0; text-align: left; }
+-  .v-hero .v-hero-text h1 { font-size: calc(39 * var(--u)); }
+-  .v-hero .v-hero-text .v-lede { margin-block: calc(16 * var(--u)) calc(18 * var(--u)); font-size: max(16px, 17.5 * var(--u)); }
++  .v-hero .v-hero-text h1 { font-size: max(26.5 * var(--u), min(26.5px, (100vw - var(--edge) - 14px) / 12.7)); line-height: 1.08; }
++  .v-hero .v-hero-text .v-lede { margin-block: calc(16 * var(--u)) calc(18 * var(--u)); font-size: max(16px, 18 * var(--u)); }
+ }
+ 
+ /* the longest industry does not fit next to the words here */
+diff --git a/src/test/examples.test.ts b/src/test/examples.test.ts
+new file mode 100644
+index 0000000..1a541d7
+--- /dev/null
++++ b/src/test/examples.test.ts
+@@ -0,0 +1,34 @@
++import { readFileSync } from "node:fs";
++import path from "node:path";
++import { describe, expect, it } from "vitest";
++import { pageText } from "../../plugins/pageText";
++import { CASES } from "@/site/data/cases";
++import { FIGURES } from "@/site/figures";
++import { MOMENTS } from "@/site/moments";
++import { findStory } from "@/site/data/stories";
++
++const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
++
++describe("one example from each company", () => {
++  it("has five companies, each with somewhere to read more", () => {
++    expect(MOMENTS.map((m) => [m.word, m.where])).toEqual([["Search", "Snapdeal"], ["Acquisition", "Hungama"], ["Conversion", "Shine.com, HT Media"], ["Service", "AIA Malaysia"], ["Retention", "Star Health"]]);
++    for (const m of MOMENTS) if (m.slug) { expect(CASES.some((c) => c.slug === m.slug), m.slug).toBe(true); expect(findStory(m.slug), m.slug).not.toBeNull(); }
++    for (const f of FIGURES) expect(CASES.some((c) => c.slug === f.slug && c.company !== "Independent product"), f.slug).toBe(true);
++  });
++  it("shows the same words in the opening", () => {
++    const opening = read("src/site/opening/screen.ts");
++    for (const m of MOMENTS.slice(0, -1)) expect(opening).toContain(`["${m.word.toLowerCase()}", [`);
++    expect(opening).toContain('["stay", [');
++  });
++  it("tells readers without JavaScript the same", () => {
++    for (const m of MOMENTS) expect(pageText("/")).toContain(m.title);
++    expect(pageText("/")).not.toContain("undefined");
++    expect(pageText("/work")).toContain("48 hours to 30 sec");
++  });
++  it("uses the latest digital contribution everywhere", () => {
++    for (const file of ["src/site/data/cases.ts", "src/data/businessVerticals.ts", "src/data/executiveBrief.ts", "src/data/portfolioData.ts", "src/data/stories.ts", "supabase/functions/_shared/knowledge.ts", "public/ireland/revolut/deck.html"]) {
++      expect(read(file), file).toContain("74.01%");
++      expect(read(file), file).not.toMatch(/63% ?(→|to) ?(68|69|75)%|\b9% ?(→|to) ?13%|from: "63%"/);
++    }
++  });
++});
+diff --git a/src/test/homeShowcase.test.ts b/src/test/homeShowcase.test.ts
+index 6c022dc..addda11 100644
+--- a/src/test/homeShowcase.test.ts
++++ b/src/test/homeShowcase.test.ts
+@@ -73,11 +73,11 @@ describe("Home career company associations", () => {
+     expect(careerMetrics("aia").map(metric => metric.v)).toEqual(["0.3% → 6%", "45% → 67%", "+28% YoY"]);
+   });
+   it("keeps Snapdeal and Hungama performance figures with their own company", () => {
+-    expect(careerMetrics("sd").map(metric => metric.v)).toEqual(["118K", "~€710K"]);
++    expect(careerMetrics("sd").map(metric => metric.v)).toEqual(["118K", "~€739K"]);
+     expect(careerMetrics("hg").map(metric => metric.v)).toEqual(["2M+", "~€220K"]);
+   });
+   it("keeps Shine and Star Health figures separate", () => {
+     expect(careerMetrics("ht").map(metric => metric.v)).toEqual(["6", "~€250K"]);
+-    expect(careerMetrics("sh").map(metric => metric.v)).toEqual(["85% → 89%", "63% → 68%", "59 → 63"]);
++    expect(careerMetrics("sh").map(metric => metric.v)).toEqual(["85% → 89%", "74.01% → 80.75%", "59 → 63"]);
+   });
+ });
+\ No newline at end of file
+diff --git a/src/test/portfolioCorrections.test.ts b/src/test/portfolioCorrections.test.ts
+index c8144c0..3a3be07 100644
+--- a/src/test/portfolioCorrections.test.ts
++++ b/src/test/portfolioCorrections.test.ts
+@@ -30,17 +30,17 @@ describe("approved euro career figures", () => {
+   it("uses ~€220K for incremental monthly revenue", () => {
+     expect(VERTICALS[4].metrics[1].v).toBe("~€220K");
+   });
+-  it("uses ~€810K for the former ~935K GMV", () => {
+-    expect(VERTICALS[4].metrics[2].v).toBe("~€810K");
++  it("uses the same GMV figure in the vertical", () => {
++    expect(VERTICALS[4].metrics[2].v).toBe("~€739K");
+   });
+-  it("uses ~€710K for Snapdeal incremental GMV", () => {
++  it("uses ~€739K for Snapdeal incremental GMV", () => {
+     const project = workProjects.find(project => project.company === "snapdeal");
+-    expect(project?.desc).toContain("~€710K incremental GMV");
+-    expect(project?.tags).toContain("~€710K GMV");
++    expect(project?.desc).toContain("~€739K incremental GMV");
++    expect(project?.tags).toContain("~€739K GMV");
+     const timeline = careerTimeline.find(stop => stop.fallback === "SD");
+-    expect(timeline?.pills).toContain("~€710K Incr. GMV");
+-    expect(timeline?.bullets[0]).toContain("~€710K incremental GMV");
+-    expect(careerSkills[0].proof[0]).toContain("~€710K incremental GMV");
++    expect(timeline?.pills).toContain("~€739K Incr. GMV");
++    expect(timeline?.bullets[0]).toContain("~€739K incremental GMV");
++    expect(careerSkills[0].proof[0]).toContain("~€739K incremental GMV");
+   });
+ });
+ 
+diff --git a/src/test/storyCaseStudy.test.ts b/src/test/storyCaseStudy.test.ts
+index 71869f5..f6ddbfc 100644
+--- a/src/test/storyCaseStudy.test.ts
++++ b/src/test/storyCaseStudy.test.ts
+@@ -60,7 +60,7 @@ describe("Omnichannel renewal case study", () => {
+   it("keeps only the three approved result metrics", () => {
+     expect(filledMetrics(study?.metrics ?? [])).toEqual([
+       { label: "Retention", value: "85% → 89%", visual: "up" },
+-      { label: "Digital renewals", value: "63% → 68%", visual: "up" },
++      { label: "Digital contribution", value: "74.01% → 80.75%", visual: "up" },
+       { label: "NPS", value: "59 → 63", visual: "up" },
+     ]);
+     expect(JSON.stringify(story)).not.toMatch(/\$1\.8B|16 cohorts|three-page/i);
